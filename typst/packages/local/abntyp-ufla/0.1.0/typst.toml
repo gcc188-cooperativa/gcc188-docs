@@ -1,0 +1,11 @@
+[package]
+name = "abntyp-ufla"
+version = "0.1.0"
+entrypoint = "src/lib.typ"
+authors = ["Arthur Valadares Campideli"]
+license = "MIT"
+description = "Extensão do abntyp para trabalhos da UFLA: capa com logo, modelo de trabalho acadêmico e reexportação completa do abntyp."
+keywords = ["abnt", "ufla", "trabalho", "relatório"]
+categories = ["paper", "report"]
+compiler = "0.13.0"
+exclude = [".pre-commit-config.yaml", ".mise.toml", "justfile", "scripts/*", "tests/*", ".gitignore"]

@@ -1,0 +1,99 @@
+# CI da documentação (tarefa #21): compila os PDFs Typst, verifica os links, valida o
+# título do PR e as mensagens de commit. O Design (Design/Design.pdf) é a fonte de
+# verdade do projeto; este workflow impede que o repositório âncora regrida sem aviso.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typst:
+    name: typst
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: typst-community/setup-typst@v4
+        with:
+          typst-version: 0.15.1
+      # A extensão `@local/abntyp-ufla:0.1.0` é versionada em typst/packages para que o
+      # CI não dependa de um pacote instalado apenas na máquina do autor.
+      - name: Compilar Design
+        run: >-
+          typst compile --package-path typst/packages
+          "Design/Design.typ" "$RUNNER_TEMP/Design.pdf"
+      - name: Compilar Requisitos
+        run: >-
+          typst compile --package-path typst/packages
+          "Requisitos/Levantamento de Requisitos.typ" "$RUNNER_TEMP/requisitos.pdf"
+
+  links:
+    name: links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # --extensions inclui .typ: o padrão do lychee cobre apenas Markdown/HTML.
+      # Se um domínio externo se mostrar instável, exclua-o aqui com justificativa
+      # em vez de desativar o job.
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress --verbose
+            --extensions md,html,typ
+            README.md Design/Design.typ "Requisitos/Levantamento de Requisitos.typ" "Padrões Adotados"
+          fail: true
+
+  titulo-do-pr:
+    name: titulo-do-pr
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            docs
+            chore
+            ci
+            test
+            hotfix
+
+  commitlint:
+    name: commitlint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Validar mensagens de commit
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            npx --no-install commitlint --from "$PR_BASE_SHA" --to "$PR_HEAD_SHA" --verbose
+          elif [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            npx --no-install commitlint --from "$PUSH_BEFORE" --to "$PUSH_AFTER" --verbose
+          else
+            npx --no-install commitlint --last --verbose
+          fi

@@ -42,7 +42,7 @@ Para encerrar: `scripts/down.sh dev` (preserva os dados) ou `scripts/reset-dev.s
 ```bash
 git clone https://github.com/gcc188-cooperativa/gcc188-backend.git && cd gcc188-backend
 docker run -d --name pg -e POSTGRES_DB=cooperativa -e POSTGRES_USER=cooperativa \
-  -e POSTGRES_PASSWORD=cooperativa -p 5432:5432 postgres:17
+  -e POSTGRES_PASSWORD=cooperativa -p 5432:5432 postgres:18
 SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun
 ```
 
@@ -59,9 +59,9 @@ npm ci && npm run mock     # Prism em http://127.0.0.1:4010
 |---|---|---|---|
 | `gcc188-api-contract` | `npm ci` (instala os ganchos lefthook) | `npm run lint` (Spectral + Redocly + Prettier), `npm run mock:smoke` | `npm run mock` (Prism) |
 | `gcc188-backend` | `npm ci` | `./gradlew test` (Testcontainers: exige Docker) | `SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun` |
-| `gcc188-front` | reservado para a próxima sprint | — | `npm run dev:mock` (MSW) |
+| `gcc188-front` | `npm ci` (instala os ganchos lefthook) | `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (Vitest + MSW) | `npm run dev` (proxy de `/api`) ou `npm run dev:mock` (MSW) |
 | `gcc188-infra` | `npm ci` | `yamllint`, `shellcheck`, `hadolint` (nos ganchos) | `scripts/up.sh dev` |
-| `gcc188-docs` | Typst para recompilar os PDFs | — | — |
+| `gcc188-docs` | Typst 0.15 para recompilar os PDFs | `typst compile --package-path typst/packages` dos dois documentos; `lychee` nos links (jobs `typst` e `links` do CI) | — |
 
 **Padrões de contribuição:** ver [Regras de uso do Git](#9-regras-de-uso-do-git-tarefa-21). Política de ramos e proteções: [Design, cap. 3](Design/Design.pdf).
 
@@ -69,8 +69,8 @@ npm ci && npm run mock     # Prism em http://127.0.0.1:4010
 
 - **backend:** Java 25 (LTS); Spring Boot 4.0 (Spring Framework 7, Jakarta EE 11, Jackson 3); Gradle 9.1 (Kotlin DSL); Spring Data JPA / Hibernate ORM; Flyway (migrações versionadas); Spring Security 7 + Nimbus JOSE (JWT); Jakarta Bean Validation; Testcontainers 2 (testes de integração com PostgreSQL).
 - **banco de dados:** PostgreSQL 18 (relacional).
-- **frontend:** TypeScript (modo estrito); React 19.2; Mantine 9; Vite; React Router; TanStack Query; React Hook Form + Zod; Orval; MSW; Vitest + Testing Library (`gcc188-front` reservado para a próxima sprint).
-- **outras:** Docker Engine + Compose 2.24 (execução reproduzível do sistema completo); Caddy 2.10 (proxy reverso com TLS); Redocly CLI 1.25 (bundle do contrato); Spectral 6.13 (lint do contrato); Prism 5.12 (mock do contrato); Playwright (testes ponta a ponta); k6 (teste de desempenho); Loki + Alloy + Grafana (observabilidade opcional); release-please (versionamento semântico e changelog); Typst (documentação em padrão ABNT).
+- **frontend:** TypeScript (modo estrito); React 19.2; Mantine 9 (incluindo Mantine Form); Vite; React Router; TanStack Query; `openapi-fetch` com tipos gerados por `openapi-typescript` a partir de `index.d.ts` do contrato; MSW; Vitest + Testing Library. Orval, Zod e React Hook Form constam como dívida técnica postergada — a stack em uso é Mantine Form + `openapi-typescript`.
+- **outras:** Docker Engine + Compose 2.24 (execução reproduzível do sistema completo); Caddy 2.10 (proxy reverso com TLS); Redocly CLI 1.25 (bundle do contrato); Spectral 6.13 (lint do contrato); Prism 5.12 (mock do contrato); Playwright (testes ponta a ponta); k6 (teste de desempenho); Loki + Alloy + Grafana (observabilidade opcional); release-please nos repositórios de código (versionamento semântico e changelog; neste repositório as releases são manuais); Typst (documentação em padrão ABNT).
 
 ## 5. Estrutura de pastas
 
@@ -82,12 +82,18 @@ github.com/gcc188-cooperativa/
 │   ├── README.md
 │   ├── Requisitos/         # documento de requisitos (Typst + PDF) e protótipo de telas
 │   ├── Design/             # documento de design (Typst + PDF)
-│   └── Padrões Adotados/   # índice dos padrões seguidos no projeto
+│   ├── Padrões Adotados/   # índice dos padrões seguidos no projeto
+│   └── typst/packages/     # extensão local `abntyp-ufla` versionada para o CI
 ├── gcc188-api-contract/    # contrato OpenAPI 3.1 da API (fonte de verdade; gera pacotes Java/npm)
 ├── gcc188-backend/         # API REST (Java 25 + Spring Boot 4), migrações e testes
-├── gcc188-front/           # interface web (React) — reservado
+├── gcc188-front/           # interface web (React 19 + Mantine) consumindo a API
 └── gcc188-infra/           # Docker Compose, Caddy, backup, e2e, observabilidade
 ```
+
+Os documentos importam `@local/abntyp-ufla:0.1.0`. A extensão está versionada em
+`typst/packages/local/abntyp-ufla/0.1.0` (MIT; a marca da UFLA tem aviso próprio em
+`NOTICE.md`), então compile com `--package-path typst/packages` — não é preciso instalar o
+pacote localmente.
 
 ## 6. Equipe
 
@@ -108,7 +114,8 @@ Os 21 RNF estão no capítulo 7 do documento de requisitos — mensuráveis e co
 
 ## 9. Regras de uso do Git (tarefa #21)
 
-- **Ramos:** _trunk-based_ protegido em `master`; trabalho em ramos curtos `docs/*`, `feat/*` e `fix/*`, integrados por PR revisado e _squash merge_. Tags de baseline (`V0.1`, `V0.2`) marcam versões da documentação.
+- **Ramos:** _trunk-based_ protegido em `master`; trabalho em ramos curtos `feat/*`, `fix/*`, `docs/*`, `chore/*`, `ci/*`, `test/*` e `hotfix/*` (até dois dias úteis), integrados por PR revisado e _squash merge_. O prefixo `feature/*` não é usado.
+- **Tags:** baselines da documentação seguem `vX.Y.Z`. As tags históricas `V0.1` e `V0.2` são preservadas; a série atual é `v0.3.0`, `v0.4.0`, `v0.5.0` e a próxima baseline é `v0.6.0`. As releases deste repositório são manuais e documentadas (não usam Release Please).
 - **Commits:** _Conventional Commits_ `tipo(escopo): descrição` com escopo da pasta — `requisitos`, `prototipo`, `design`, `padroes`, `ci`, `deps`, `docs` (ver `commitlint.config.cjs`). Ex.: `docs(design): adicionar diagrama de pacotes (#19)` e, quando ligado a um requisito, `docs(requisitos): atualizar levantamento (RF-USR-01)`. Referência sugerida na tarefa: [iuricode/padrões-de-commits](https://github.com/iuricode/padroes-de-commits); adotamos Conventional Commits em vez disso por compatibilidade com commitlint, Release Please e geração automática de changelog.
 - **Pastas:** documentação em `Requisitos/` e `Design/`; padrões em `Padrões Adotados/`; protótipo em `Requisitos/prototipo/`. Código-fonte e artefatos ficam nos repositórios de cada componente; `node_modules/` e saídas geradas não são versionados.
 - **`.gitignore`:** ignora artefatos locais e arquivos sensíveis, mantendo o repositório focado em documentação versionável.

@@ -87,3 +87,36 @@ Cada README de repositório detalha o ciclo de vida local. Padrões de contribui
 - **Backend:** Java 25 (LTS), Spring Boot 4.2 (Spring Framework 7, Jakarta EE 11, Jackson 3), Gradle 9.1 (Kotlin DSL), Spring Data JPA/Hibernate, Flyway, PostgreSQL 18, Spring Security + Nimbus JOSE (JWT em cookies), Jakarta Bean Validation e Testcontainers 2.
 - **Frontend:** TypeScript estrito, React 19.2, Mantine 9 (incluindo Mantine Form), Vite 7, React Router 7, TanStack Query, `openapi-fetch` com tipos gerados por `openapi-typescript`, MSW, Vitest + Testing Library. Orval, Zod e React Hook Form constam como dívida técnica postergada (B4).
 - **Infraestrutura e ferramentas:** Docker Engine ou Podman + Compose 2.24, Caddy 2.10 (proxy reverso e TLS), Playwright, k6, Loki + Alloy + Grafana (opcional), Redocly CLI, Spectral, Prism, Release Please (exceto neste repositório) e Typst para os documentos em padrão ABNT.
+
+## Documentação em Typst
+
+Os documentos importam a extensão local `@local/abntyp-ufla:0.1.0`, versionada em `typst/packages/local/abntyp-ufla/0.1.0` (licença MIT; a marca da UFLA tem aviso próprio em `NOTICE.md`). Compile informando o caminho dos pacotes:
+
+```bash
+typst compile --package-path typst/packages "Requisitos/Levantamento de Requisitos.typ"
+typst compile --package-path typst/packages "Design/Design.typ"
+```
+
+O CI (`.github/workflows/ci.yml`) compila os dois documentos com Typst 0.15.1 e verifica os links com `lychee` (jobs `typst` e `links`). O workflow `pages.yml` publica `Requisitos/prototipo/` no GitHub Pages a cada push em `master`; o `governance.yml` valida título de PR e commits.
+
+## Requisitos não funcionais e desvios declarados
+
+Os 21 RNF do capítulo 7 do documento de requisitos são mensuráveis e indicam a forma de verificação (desempenho, cobertura, portabilidade, acessibilidade e navegadores compatíveis).
+
+| Exigência da planilha | Ferramenta usada | Justificativa |
+| --- | --- | --- |
+| Diagramas no Astah UML (#11) | Typst + fletcher | diagramas UML versionáveis em texto e integrados ao documento ABNT; fontes em `Requisitos/` |
+| Protótipo no Figma (#10) | HTML próprio por perfil + GitHub Pages | protótipo navegável real, com as mesmas telas do mapa de navegação |
+| Um repositório (#1) | Organização com cinco repositórios (D03/Δ01) | ciclos de vida distintos por componente; este repositório âncora concentra o que a disciplina verifica |
+
+## Equipe
+
+- [Arthur Valadares Campideli](https://github.com/ArthurValadaresUFLA)
+- Júlia Ribeiro Souza
+
+## Fluxo de trabalho (tarefa #21)
+
+- **Ramos:** _trunk-based_ protegido em `master`; trabalho em ramos curtos `docs/*`, `feat/*`, `fix/*`, `chore/*`, `ci/*`, `test/*` e `hotfix/*` (até dois dias úteis), integrados por PR revisado e _squash merge_. O prefixo `feature/*` não é usado.
+- **Commits:** Conventional Commits `tipo(escopo): descrição`, com escopo de pasta válido em `commitlint.config.cjs` (`requisitos`, `prototipo`, `design`, `padroes`, `ci`, `deps`, `docs`). Exemplos: `docs(design): adicionar diagrama de pacotes (#19)` e `docs(requisitos): atualizar levantamento (RF-USR-01)`. O `lefthook` valida `commit-msg` com commitlint.
+- **Tags e releases:** baselines da documentação seguem `vX.Y.Z` e são manuais e documentadas (não usam Release Please). As tags históricas `V0.1` e `V0.2` são preservadas; a série atual vai até `v0.6.0` e a próxima baseline é `v0.7.0`.
+- **Pastas e artefatos:** documentação em `Requisitos/`, `Design/` e `Padrões Adotados/`; protótipo em `Requisitos/prototipo/`; extensão Typst em `typst/packages/`. `node_modules/`, `.env`, IDE, logs e arquivos de SO são ignorados pelo `.gitignore`.

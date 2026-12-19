@@ -570,7 +570,7 @@ O stakeholder perguntou se o desenvolvimento em tronco único (_trunk-based_) n�
 
 #quadro([Modelo de ramos por repositório.], (auto, auto, 1fr),
   table.header[*Repositório*][*Modelo*][*Regras*],
-  [`gcc188-backend`, `gcc188-front`], [Git Flow adaptado], [Ramos de longa vida: `master` e `develop`. Ramos curtos: `feature/*`, `fix/*`, `docs/*` e `hotfix/*`, todos criados a partir de `develop` e integrados nela por PR (_squash_, título no padrão _Conventional Commits_). A promoção é um PR de `develop` para `master` (_merge commit_). _Hotfix_ entra por `develop` em PR de urgência e é promovido em seguida.],
+  [`gcc188-backend`, `gcc188-front`], [Git Flow adaptado], [Ramos de longa vida: `master` e `develop`. Ramos curtos: `feat/*`, `fix/*`, `docs/*`, `chore/*`, `ci/*`, `test/*` e `hotfix/*` (o prefixo `feature/*` não é usado), todos criados a partir de `develop` e integrados nela por PR (_squash_, título no padrão _Conventional Commits_). A promoção é um PR de `develop` para `master` (_merge commit_). _Hotfix_ entra por `develop` em PR de urgência e é promovido em seguida.],
   [`gcc188-api-contract`, `gcc188-infra`], [_Trunk-based_ protegido], [Um único ramo de longa vida, `master`. Ramos curtos (`feat/*`, `fix/*`) com vida de até dois dias úteis, integrados por PR com revisão e verificações obrigatórias. No contrato, a verificação de compatibilidade (oasdiff) funciona como rede de segurança adicional, pois um erro se propaga ao backend e ao front.],
 )
 
@@ -579,11 +579,13 @@ Por que não usar Git Flow nos quatro: contrato e infraestrutura não têm uma "
 == Proteções de ramo <sec-protecoes>
 #quadro([Regras de proteção (configuração do GitHub e _workflows_).], (auto, 1fr),
   table.header[*Ramo*][*Regras*],
-  [`master` (backend, front)], [PR obrigatório; origem somente `develop` ou o ramo do PR de release (verificação `source-branch-guard`); verificações de status obrigatórias; um revisor que não seja o autor; conversas resolvidas; ramo atualizado; sem _push_ direto, sem _force-push_, sem exclusão; vale também para administradores.],
-  [`develop` (backend, front)], [PR obrigatório; verificações obrigatórias; um revisor; sem _force-push_; _squash merge_ para ramos de trabalho.],
-  [`master` (contrato, infra)], [PR obrigatório; verificações obrigatórias; um revisor; histórico linear (_squash merge_); sem _push_ direto.],
+  [`master` (backend, front)], [PR obrigatório; origem somente `develop` ou o ramo do PR de release (verificação `source-branch-guard`); verificações de status obrigatórias; um revisor que não seja o autor (ou 0 na exceção de autor único, abaixo); conversas resolvidas; ramo atualizado; sem _push_ direto, sem _force-push_, sem exclusão; vale também para administradores.],
+  [`develop` (backend, front)], [PR obrigatório; verificações obrigatórias; um revisor (ou 0 na exceção de autor único, abaixo); sem _force-push_; _squash merge_ para ramos de trabalho.],
+  [`master` (contrato, infra)], [PR obrigatório; verificações obrigatórias; um revisor (ou 0 na exceção de autor único, abaixo); histórico linear (_squash merge_); sem _push_ direto.],
   [_Tags_ `v*`], [Criadas apenas pelo _workflow_ de release; _tags_ protegidas contra alteração.],
 )
+
+*Exceção de revisão (C2).* Enquanto houver um único autor humano com permissão de escrita, as proteções exigem 0 revisores aprovadores, porque o GitHub não permite que o autor aprove o próprio PR; quando houver uma segunda pessoa com escrita, a proteção volta a exigir 1 revisor. A exceção está registrada no `CONTRIBUTING.md` da organização.
 
 == Commits, versão e _changelog_ automáticos
 Os _commits_ seguem o _Conventional Commits_ (CONVENTIONAL COMMITS, [s. d.]) com o módulo como escopo e o requisito entre parênteses, por exemplo `feat(contratos): aprovar contrato e gerar pagamentos (RF-CTR-04)`. Um _workflow_ valida o título de cada PR e as mensagens (commitlint).
@@ -620,7 +622,7 @@ version=0.1.0
 #figure(
   dg(
     spacing: (0.35cm, 0.9cm),
-    node((0,0), [*feature/\**\ ou `fix/*`], name: <ft>, width: 2.2cm),
+    node((0,0), [*feat/\**\ ou `fix/*`], name: <ft>, width: 2.2cm),
     node((1,0), [*develop*\ PR + CI\ (_squash_)], name: <dv>, width: 2.2cm),
     node((2,0), [*master*\ PR + CI\ (_merge commit_)], name: <ms>, width: 2.4cm),
     node((3,0), [*PR de release*\ versão e\ _changelog_], name: <pr>, width: 2.4cm),
@@ -1372,7 +1374,7 @@ As premissas abaixo foram adotadas para permitir o design e devem ser confirmada
   [`PD05`], [Troca obrigatória de senha no primeiro acesso e após redefinição pelo administrador.], [Obrigatória.],
   [`PD06`], [Biblioteca de tabelas compatível com Mantine 9.], [A decidir no M2.],
   [`PD07`], [_Hotfix_ entra por `develop` e é promovido, em vez de ir direto a `master`, para respeitar "somente `develop` para `master`".], [Por `develop`.],
-  [`PD08`], [Um revisor obrigatório por PR, com equipe de duas pessoas.], [Um revisor que não seja o autor.],
+  [`PD08`], [Um revisor obrigatório por PR, com equipe de duas pessoas.], [Um revisor que não seja o autor; enquanto houver um único autor humano com escrita, 0 revisores aprovadores (exceção registrada no CONTRIBUTING da organização).],
   [`PD09`], [Local dos testes ponta a ponta.], [`gcc188-infra/e2e`.],
   [`PD10`], [Recuperação de senha por e-mail (SMTP, Mailpit em desenvolvimento) após a 1.0.], [Fora da v1.],
   [`PD11`], [Versão _major_ do PostgreSQL.], [A mais recente estável, fixada no M0.],

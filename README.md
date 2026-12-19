@@ -25,17 +25,16 @@ A lista completa (≈50 RF, 21 RNF e 15 regras de negócio) está no [documento 
 
 ### Sistema completo (recomendado)
 
-Requisitos: Docker com Compose ≥ 2.24 e `openssl`.
+Requisitos: Docker com Compose ≥ 2.24 ou Podman com o provider Compose em `~/.docker/cli-plugins/docker-compose`, e `openssl`; opcional: [mkcert](https://github.com/FiloSottile/mkcert).
 
 ```bash
 git clone https://github.com/gcc188-cooperativa/gcc188-infra.git
 cd gcc188-infra
 scripts/up.sh dev        # gera .env, secrets/ e certificado local e sobe tudo
-# Acesse https://localhost:8443
-cat secrets/app.bootstrap.admin.email secrets/app.bootstrap.admin.password   # admin inicial (troca obrigatória no 1º acesso)
+# Acesse https://localhost:8443  →  admin@teste.com / admin (credencial local de desenvolvimento)
 ```
 
-Para encerrar: `scripts/down.sh dev` (preserva os dados) ou `scripts/reset-dev.sh` (destrutivo). Detalhes no [runbook](https://github.com/gcc188-cooperativa/gcc188-infra/blob/master/docs/runbook.md).
+Para encerrar: `scripts/down.sh dev` (preserva os dados) ou `scripts/reset-dev.sh` (destrutivo). Detalhes no [runbook](https://github.com/gcc188-cooperativa/gcc188-infra/blob/master/docs/runbook.md). O caminho padrão usa as imagens públicas do GHCR e não exige token; para construir backend e front dos fontes, use `scripts/up.sh dev --source` com um token pessoal com permissão `read:packages` (veja o [README do gcc188-infra](https://github.com/gcc188-cooperativa/gcc188-infra#readme)).
 
 ### Apenas a API, em desenvolvimento
 
@@ -70,7 +69,7 @@ npm ci && npm run mock     # Prism em http://127.0.0.1:4010
 - **backend:** Java 25 (LTS); Spring Boot 4.0 (Spring Framework 7, Jakarta EE 11, Jackson 3); Gradle 9.1 (Kotlin DSL); Spring Data JPA / Hibernate ORM; Flyway (migrações versionadas); Spring Security 7 + Nimbus JOSE (JWT); Jakarta Bean Validation; Testcontainers 2 (testes de integração com PostgreSQL).
 - **banco de dados:** PostgreSQL 18 (relacional).
 - **frontend:** TypeScript (modo estrito); React 19.2; Mantine 9 (incluindo Mantine Form); Vite; React Router; TanStack Query; `openapi-fetch` com tipos gerados por `openapi-typescript` a partir de `index.d.ts` do contrato; MSW; Vitest + Testing Library. Orval, Zod e React Hook Form constam como dívida técnica postergada — a stack em uso é Mantine Form + `openapi-typescript`.
-- **outras:** Docker Engine + Compose 2.24 (execução reproduzível do sistema completo); Caddy 2.10 (proxy reverso com TLS); Redocly CLI 1.25 (bundle do contrato); Spectral 6.13 (lint do contrato); Prism 5.12 (mock do contrato); Playwright (testes ponta a ponta); k6 (teste de desempenho); Loki + Alloy + Grafana (observabilidade opcional); release-please nos repositórios de código (versionamento semântico e changelog; neste repositório as releases são manuais); Typst (documentação em padrão ABNT).
+- **outras:** Docker Engine ou Podman + Compose 2.24 (execução reproduzível do sistema completo); Caddy 2.10 (proxy reverso com TLS); Redocly CLI 1.25 (bundle do contrato); Spectral 6.13 (lint do contrato); Prism 5.12 (mock do contrato); Playwright (testes ponta a ponta); k6 (teste de desempenho); Loki + Alloy + Grafana (observabilidade opcional); release-please nos repositórios de código (versionamento semântico e changelog; neste repositório as releases são manuais); Typst (documentação em padrão ABNT).
 
 ## 5. Estrutura de pastas
 

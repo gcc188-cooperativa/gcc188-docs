@@ -103,18 +103,20 @@ O CI (`.github/workflows/ci.yml`) compila os dois documentos com Typst 0.15.1 e 
 
 Os 21 RNF do capítulo 7 do documento de requisitos são mensuráveis e indicam a forma de verificação (desempenho, cobertura, portabilidade, acessibilidade e navegadores compatíveis).
 
-| Exigência da planilha | Ferramenta usada | Justificativa |
+| Exigência da lista de tarefas | Ferramenta usada | Justificativa |
 | --- | --- | --- |
-| Diagramas no Astah UML (#11) | Typst + fletcher | diagramas UML versionáveis em texto e integrados ao documento ABNT; fontes em `Requisitos/` |
-| Protótipo no Figma (#10) | HTML próprio por perfil + GitHub Pages | protótipo navegável real, com as mesmas telas do mapa de navegação |
-| Um repositório (#1) | Organização com cinco repositórios (D03/Δ01) | ciclos de vida distintos por componente; este repositório âncora concentra o que a disciplina verifica |
+| Diagramas UML no Astah (item #11) | Typst + fletcher | diagramas UML versionáveis em texto e integrados ao documento ABNT; fontes em `Requisitos/` |
+| Protótipo no Figma (item #10) | HTML próprio por perfil + GitHub Pages | protótipo navegável real, com as mesmas telas do mapa de navegação |
+| Um repositório (item #1) | Organização com cinco repositórios (D03/Δ01) | ciclos de vida distintos por componente; este repositório âncora concentra o que a disciplina verifica |
 
 ## Equipe
 
 - [Arthur Valadares Campideli](https://github.com/ArthurValadaresUFLA)
 - Júlia Ribeiro Souza
 
-## Fluxo de trabalho (tarefa #21)
+## Fluxo de trabalho
+
+Regras de uso do Git (item #21 da lista de tarefas da disciplina):
 
 - **Ramos:** _trunk-based_ protegido em `master`; trabalho em ramos curtos `docs/*`, `feat/*`, `fix/*`, `chore/*`, `ci/*`, `test/*` e `hotfix/*` (até dois dias úteis), integrados por PR revisado e _squash merge_. O prefixo `feature/*` não é usado.
 - **Commits:** Conventional Commits `tipo(escopo): descrição`, com escopo de pasta válido em `commitlint.config.cjs` (`requisitos`, `prototipo`, `design`, `padroes`, `ci`, `deps`, `docs`). Exemplos: `docs(design): adicionar diagrama de pacotes (#19)` e `docs(requisitos): atualizar levantamento (RF-USR-01)`. O `lefthook` valida `commit-msg` com commitlint.

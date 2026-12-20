@@ -1,4 +1,4 @@
-# CI da documentação (tarefa #21): compila os PDFs Typst, verifica os links, valida o
+# CI da documentação: compila os PDFs Typst, verifica os links, valida o
 # título do PR e as mensagens de commit. O Design (Design/Design.pdf) é a fonte de
 # verdade do projeto; este workflow impede que o repositório âncora regrida sem aviso.
 name: ci

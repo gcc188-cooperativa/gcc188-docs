@@ -1,5 +1,5 @@
 // Conventional Commits com a pasta como escopo, ex.: docs(requisitos): atualizar levantamento (RF-USR-01)
-// Tipos alinhados à seção 9 do README (tarefa #21). `hotfix` é aceito para correções de
+// Tipos alinhados à seção "Fluxo de trabalho" do README. `hotfix` é aceito para correções de
 // documentação publicada; `feature` (nome do ramo) nunca é tipo de commit.
 module.exports = {
   extends: ['@commitlint/config-conventional'],

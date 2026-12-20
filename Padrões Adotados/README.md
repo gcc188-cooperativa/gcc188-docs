@@ -2,7 +2,9 @@
 
 Índice dos padrões seguidos no projeto. **Todo o conteúdo já existe** nos documentos de referência — esta pasta o organiza e aponta onde cada padrão vive (nada é duplicado).
 
-## Especificação e verificação de requisitos (tarefa #5 / #16)
+## Especificação e verificação de requisitos
+
+Itens #5 e #16 da lista de tarefas da disciplina:
 
 | Padrão | Onde está |
 |---|---|

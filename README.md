@@ -48,7 +48,7 @@ npm ci && npm run mock   # Prism em http://127.0.0.1:4010
 
 ## Repositórios da organização
 
-O projeto é uma organização com cinco repositórios (decisão D03/Δ01 do Design):
+O projeto é uma organização com quatro repositórios de produto e este repositório âncora de documentação — cinco no total (decisão D03/Δ01 do Design):
 
 | Repositório | Conteúdo |
 | --- | --- |
@@ -60,13 +60,13 @@ O projeto é uma organização com cinco repositórios (decisão D03/Δ01 do Des
 
 ## Escopo do sistema
 
-A cooperativa intermedeia o fluxo financeiro entre clientes e cooperandos: recebe o pagamento, retém a taxa definida no contrato e repassa o valor líquido ao cooperando. O sistema atende administrador, financeiro, motorista/cooperando e cliente, cobrindo:
+A cooperativa intermedeia o fluxo financeiro entre Clientes e Cooperados: recebe o pagamento, retém a taxa definida no contrato e repassa o valor líquido ao Cooperado. O sistema atende Administrador, Financeiro, Motorista/Cooperado e Cliente, cobrindo:
 
-- **Autenticação e sessão** por e-mail/senha, cookies e autorização por papel (RF-AUT-01 a 03);
-- **Usuários, cooperandos e clientes**, com usuário de acesso vinculado em transação única (RF-USR, RF-COO, RF-CLI);
+- **Autenticação e sessão** por e-mail/senha, _cookies_ `HttpOnly`, _refresh token_ rotativo, CSRF e autorização por papel (RF-AUT-01 a 09);
+- **Usuários, Cooperados e Clientes**, com usuário de acesso vinculado em transação única e troca obrigatória de senha no primeiro acesso (RF-USR, RF-COO, RF-CLI, RF-AUT-07, RF-AUT-09);
 - **Contratos** com ciclo RASCUNHO → PENDENTE_APROVACAO → ATIVO → ENCERRADO/CANCELADO e cronograma automático de pagamentos (RF-CTR-01 a 10);
 - **Pagamentos e repasses** com baixa, repasse e estorno (RF-PAG-01 a 05);
-- **Despesas** da cooperativa e dos cooperandos, com totalização (RF-DSP-01 a 05);
+- **Despesas** da cooperativa e dos Cooperados, com totalização (RF-DSP-01 a 05);
 - **Relatórios e painéis** por perfil: extrato, resumo financeiro, inadimplência e indicadores (RF-REL-01 a 04);
 - **Interface web** por perfil (RF-WEB-01 a 11).
 
@@ -101,13 +101,13 @@ O CI (`.github/workflows/ci.yml`) compila os dois documentos com Typst 0.15.1 e 
 
 ## Requisitos não funcionais e desvios declarados
 
-Os 21 RNF do capítulo 7 do documento de requisitos são mensuráveis e indicam a forma de verificação (desempenho, cobertura, portabilidade, acessibilidade e navegadores compatíveis).
+Os 26 requisitos não funcionais (RNF-01 a RNF-26) do capítulo 13 do Design e do capítulo 7 do documento de requisitos — incluindo os revisados e os novos, como PostgreSQL 18, cobertura, acessibilidade, cadeia de suprimentos, privacidade e reprodutibilidade — são mensuráveis e indicam a forma de verificação (desempenho, cobertura, portabilidade, acessibilidade, navegadores compatíveis e segurança).
 
 | Exigência da lista de tarefas | Ferramenta usada | Justificativa |
 | --- | --- | --- |
 | Diagramas UML no Astah (item #11) | Typst + fletcher | diagramas UML versionáveis em texto e integrados ao documento ABNT; fontes em `Requisitos/` |
 | Protótipo no Figma (item #10) | HTML próprio por perfil + GitHub Pages | protótipo navegável real, com as mesmas telas do mapa de navegação |
-| Um repositório (item #1) | Organização com cinco repositórios (D03/Δ01) | ciclos de vida distintos por componente; este repositório âncora concentra o que a disciplina verifica |
+| Um repositório (item #1) | Organização com quatro repositórios de produto e este repositório âncora (cinco no total; D03/Δ01) | ciclos de vida distintos por componente; este repositório âncora concentra o que a disciplina verifica |
 
 ## Equipe
 

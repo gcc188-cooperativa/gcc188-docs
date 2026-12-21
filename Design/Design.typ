@@ -95,7 +95,7 @@
 #resumo-relatorio(
   palavras-chave: ("Design de software", "Arquitetura", "Contrato de API", "OpenAPI", "Spring Boot", "React", "Integração contínua", "Docker"),
 )[
-  Este documento apresenta o projeto (design) do sistema de gestão de uma cooperativa de transportes, cujos requisitos foram formalizados na Especificação de Requisitos de Software. Ele registra as decisões de arquitetura tomadas em uma quinta rodada de elicitação com perguntas de múltipla escolha: quatro repositórios independentes (contrato da API, backend, infraestrutura e front-end), contrato escrito antes do código em OpenAPI e distribuído como pacotes versionados, backend em Java com Spring Boot, Hibernate e Flyway sobre PostgreSQL, front-end em React com TypeScript e Mantine, autenticação própria por _tokens_ em _cookies_ protegidos, implantação com Docker Compose e TLS, e integração contínua com GitHub Actions, versionamento semântico e publicação de imagens. O documento detalha a estrutura de cada parte, o modelo físico do banco, a estratégia de ramificação, as verificações automatizadas, os requisitos não funcionais revisados, o plano de implementação e os riscos, e lista as alterações propostas à especificação original.
+  Este documento apresenta o projeto (design) do sistema de gestão de uma cooperativa de transportes, cujos requisitos foram formalizados na Especificação de Requisitos de Software. Ele registra as decisões de arquitetura tomadas em uma quinta rodada de elicitação com perguntas de múltipla escolha e consolidada com o stakeholder: quatro repositórios independentes de produto (contrato da API, backend, infraestrutura e front-end), contrato escrito antes do código em OpenAPI e distribuído como pacotes versionados, backend em Java com Spring Boot, Hibernate e Flyway sobre PostgreSQL 18, front-end em React com TypeScript e Mantine, autenticação própria por _tokens_ em _cookies_ protegidos, implantação com Docker Compose e TLS, e integração contínua com GitHub Actions, versionamento semântico e publicação de imagens. O documento detalha a estrutura de cada parte, o modelo físico do banco, a estratégia de ramificação, as verificações automatizadas, os requisitos não funcionais revisados, o plano de implementação e os riscos, e consolida as alterações já incorporadas à especificação.
 ]
 
 #lista-ilustracoes()
@@ -167,24 +167,23 @@
 == Propósito e escopo
 Este documento é o artefato de saída da fase de *Projeto* do modelo em cascata adotado na Especificação de Requisitos de Software (doravante _especificação_). Ele traduz os requisitos aprovados em decisões de arquitetura e de engenharia: organização em quatro repositórios, contrato da API, estrutura do backend e do front-end, persistência e migrações, autenticação, infraestrutura, integração contínua, estratégia de testes e plano de implementação. A descrição segue a lógica da ISO/IEC/IEEE 42010 (ISO/IEC/IEEE, 2022): cada visão responde a preocupações de partes interessadas identificadas, e cada decisão relevante é registrada no formato de _Architecture Decision Record_ (NYGARD, 2011).
 
-As decisões resultam da quinta rodada de elicitação, conduzida com o mesmo método das quatro rodadas anteriores (perguntas fechadas de múltipla escolha, 42 perguntas) e consolidada em @sec-decisoes. O documento *não repete* os requisitos: ele os referencia por identificador (RF, RN, RNF, CA). Quando uma decisão altera ou refina o texto da especificação, a mudança é registrada em @sec-delta e deve ser incorporada à especificação pelo fluxo de gestão de mudanças dela.
+As decisões resultam da quinta rodada de elicitação, conduzida com o mesmo método das quatro rodadas anteriores (perguntas fechadas de múltipla escolha, 42 perguntas) e consolidada com o stakeholder em @sec-decisoes. O documento *não repete* os requisitos: ele os referencia por identificador (RF, RN, RNF, CA). As decisões que alteram ou refinam o texto da especificação estão consolidadas em @sec-delta e já foram incorporadas ao Levantamento de Requisitos, que é a referência vigente.
 
 Ficam fora deste documento o código-fonte, o projeto visual das telas e a escolha de um provedor de nuvem (apenas o caminho de migração é descrito, @sec-nuvem).
 
 == Convenções
 #quadro([Identificadores usados neste documento.], (auto, 1fr),
   table.header[*Prefixo*][*Significado*],
-  [`D01`…], [Decisão de design, registrada em @sec-decisoes. Decisões D01 a D37 vêm das respostas do stakeholder; D38 em diante são propostas do projetista, a validar.],
-  [`Δ01`…], [Alteração proposta à especificação (@sec-delta).],
-  [`PD01`…], [Pendência ou premissa de design a confirmar (@sec-pendencias).],
+  [`D01`…], [Decisão de design, registrada em @sec-decisoes. D01 a D37 vêm das respostas do stakeholder; D38 a D42 são decisões complementares do projetista aprovadas e incorporadas.],
+  [`Δ01`…], [Alteração já incorporada à especificação (@sec-delta).],
+  [`PD01`…], [Pendência, premissa de design ou definição registrada (@sec-pendencias).],
   [RF, RN, RNF, CA, UC], [Identificadores da especificação, usados sem redefinição.],
-  [`ORG`], [Nome da organização no GitHub, ainda a definir (PD01).],
 )
 
-== Alterações em relação à especificação <sec-delta>
-A nova stack contradiz ou refina pontos da especificação. O quadro abaixo lista cada ponto; a especificação deve ser revisada em ramo `docs/*` após a aprovação deste documento.
+== Alterações incorporadas à especificação <sec-delta>
+As decisões de design refinaram pontos da especificação original. Todas as alterações abaixo já foram incorporadas ao Levantamento de Requisitos vigente, que passou a refletir os quatro repositórios de produto, o modelo de ramificação adaptado, PostgreSQL 18, a autenticação por _cookies_ com _refresh token_, o modelo físico revisado, as rotas adicionais, os requisitos não funcionais revisados e o plano de módulos.
 
-#quadro([Alterações propostas à especificação.], (auto, 1fr, 1fr, 1fr),
+#quadro([Alterações incorporadas à especificação.], (auto, 1fr, 1fr, 1fr),
   table.header[*ID*][*Item afetado*][*Alteração*][*Motivo*],
   [`Δ01`], [P6; seção 2.2 (um repositório com `api/` e `web/`).], [Quatro repositórios: `gcc188-api-contract`, `gcc188-backend`, `gcc188-front` e `gcc188-infra`. Commits passam a usar o módulo como escopo (por exemplo `feat(contratos): ...`).], [D03.],
   [`Δ02`], [Seção 2.2 (`main`, `release/*`, `hotfix/*`).], [Ramo principal chamado `master`. Em backend e front, `master` só recebe PR de `develop` (ou do PR de release automatizado); `release/*` é substituído pelo PR de release; _hotfix_ entra por `develop`. Contrato e infraestrutura usam _trunk-based_ protegido.], [D04, D30.],
@@ -207,7 +206,7 @@ A nova stack contradiz ou refina pontos da especificação. O quadro abaixo list
 #quadro([Direcionadores arquiteturais e suas consequências.], (auto, 1fr, 1fr, 1fr),
   table.header[*\#*][*Direcionador*][*Origem*][*Consequência no design*],
   [1], [Facilidade de desenvolvimento e de prototipagem da interface.], [Objetivo do projeto; R7.], [React com Mantine; cliente e _mocks_ gerados do contrato; telas padronizadas de listagem, formulário e detalhe.],
-  [2], [Reaproveitar tecnologia consolidada nas partes difíceis (interface, autenticação, migrações, TLS).], [Objetivo do projeto.], [Mantine; Spring Security com biblioteca Nimbus para JWT; Flyway; MapStruct; Orval; Caddy com certificados automáticos.],
+  [2], [Reaproveitar tecnologia consolidada nas partes difíceis (interface, autenticação, migrações, TLS).], [Objetivo do projeto.], [Mantine; Spring Security com biblioteca Nimbus para JWT; Flyway; mapeamento manual; `openapi-typescript`/`openapi-fetch`; Caddy com certificados automáticos.],
   [3], [Integridade financeira.], [RN03 a RN07; RNF-04 e RNF-05.], [`NUMERIC(12,2)`, `CHECK`, transações atômicas, bloqueio otimista e teste automatizado de cada RN.],
   [4], [Escopo de dados por papel.], [RN10; RNF-03.], [RBAC no controlador e restrição por propriedade na consulta; recurso fora do escopo responde 404.],
   [5], [Quatro partes independentes.], [Decisão do stakeholder.], [Repositórios separados; contrato como fonte de verdade; artefatos versionados e publicados.],
@@ -251,14 +250,14 @@ O quadro resume as decisões; as justificativas detalhadas estão nos capítulos
   [`D06`], [Q7], [Contrato escrito antes do código (_contract-first_) em OpenAPI.], [Gerar o contrato a partir do código (springdoc).],
   [`D07`], [Q8, Q9], [Pacotes publicados: Maven (DTOs e interfaces geradas, consumidos pelo backend) e npm (documento OpenAPI e tipos, consumidos pelo front).], [_Git submodule_; _download_ por tag no _build_.],
   [`D08`], [Q10], [Spectral, oasdiff, Prism e Schemathesis; versionamento semântico estrito a partir da 1.0.0.], [Sem verificação automática de compatibilidade.],
-  [`D09`], [Q11], [Java 25 (LTS) e Spring Boot 4.x (linha estável vigente na data de fixação, PD12).], [Java 21; Spring Boot 3.5 (fim do suporte aberto em 30 jun. 2026).],
+  [`D09`], [Q11], [Java 25 (LTS) e Spring Boot 4.2 (linha estável adotada, PD12).], [Java 21; Spring Boot 3.5 (fim do suporte aberto em 30 jun. 2026).],
   [`D10`], [Q12], [Pacotes por módulo, com camadas dentro de cada módulo.], [Camadas globais.],
   [`D11`], [Q13], [Spring Data Specifications para filtros; JPQL ou SQL nativo para relatórios.], [Querydsl.],
-  [`D12`], [Q14], [MapStruct para entidade e DTO.], [Mapeamento manual.],
+  [`D12`], [Q14], [Mapeamento manual (`paraResponse`) entre entidade e DTO; MapStruct não foi adotado (desvio registrado).], [MapStruct.],
   [`D13`], [Q15], [Bloqueio otimista (`@Version`).], [Bloqueio pessimista.],
   [`D14`], [Q16], [Spring Data Auditing para `criado_em`, `atualizado_em` e autor.], [Hibernate Envers.],
   [`D15`], [Q17], [Actuator, logs em JSON e identificador de correlação.], [Prometheus e traços distribuídos na v1.],
-  [`D16`], [Q18], [PostgreSQL em contêiner próprio.], [MySQL ou MariaDB; H2.],
+  [`D16`], [Q18], [PostgreSQL 18 em contêiner próprio (versão _major_ fixada em `versions.env`, PD11).], [MySQL ou MariaDB; H2.],
   [`D17`], [Q19], [Flyway. Administrador inicial criado no primeiro _boot_ a partir de variáveis de ambiente.], [Liquibase; Atlas.],
   [`D18`], [Q20], [`VARCHAR` com `CHECK` no lugar de `ENUM`.], [`ENUM` nativo.],
   [`D19`], [Q21], [`BIGINT` com _identity_ e `TIMESTAMPTZ`.], [UUID.],
@@ -266,9 +265,9 @@ O quadro resume as decisões; as justificativas detalhadas estão nos capítulos
   [`D21`], [Q23, Q24, Q25], [Autenticação própria com Spring Security: JWT de acesso (15 min) e _refresh token_ rotativo, ambos em _cookies_ `HttpOnly`.], [IdP externo; sessão no servidor; _token_ em memória.],
   [`D22`], [Q26], [Recuperação de senha por e-mail fora do escopo; o administrador redefine a senha (@sec-smtp).], [SMTP na v1.],
   [`D23`], [Q27], [React, TypeScript e Vite.], [PHP, Angular, Vue, react-admin.],
-  [`D24`], [Q28], [Mantine; React Hook Form, Zod e TanStack Query.], [MUI; shadcn/ui.],
+  [`D24`], [Q28], [Mantine 9 (incluindo `@mantine/form`) e TanStack Query; Orval, Zod e React Hook Form postergados (B4).], [MUI; shadcn/ui.],
   [`D25`], [Q29], [MSW (front) e Prism (contrato) para prototipar sem backend.], [Dados fixos no código.],
-  [`D26`], [Q30, Q39], [Vitest e Testing Library no front; Playwright no sistema integrado; verificação de acessibilidade e Lighthouse CI.], [Somente testes manuais.],
+  [`D26`], [Q30, Q39], [Vitest, Testing Library, MSW e `vitest-axe` no front; Playwright no sistema integrado; Lighthouse CI previsto para o marco M6.], [Somente testes manuais.],
   [`D27`], [Q31], [Somente Docker Compose agora, com configuração pronta para nuvem (@sec-nuvem).], [Implantação em nuvem na v1.],
   [`D28`], [Q32], [Mesma origem: `/` para o front e `/api` para o backend.], [Subdomínios com CORS.],
   [`D29`], [Q33], [TLS com mkcert (desenvolvimento) e ACME no Caddy (produção); terminação no proxy; `sslmode` do banco configurável.], [TLS ponta a ponta obrigatório.],
@@ -276,7 +275,7 @@ O quadro resume as decisões; as justificativas detalhadas estão nos capítulos
   [`D31`], [Q35], [GitHub Secrets no CI e _secrets_ do Compose na execução; sem IaC além do Compose.], [Terraform ou Ansible.],
   [`D32`], [Q36], [GitHub Actions.], [GitLab CI.],
   [`D33`], [Q37], [lefthook e commitlint.], [pre-commit (Python); Husky.],
-  [`D34`], [Q38, Q39], [Todas as verificações propostas entram como bloqueio (@sec-ci).], [Verificações opcionais.],
+  [`D34`], [Q38, Q39], [As verificações previstas entram como bloqueio assim que configuradas (@sec-ci); exceções de segurança não bloqueantes estão indicadas na tabela.], [Verificações opcionais.],
   [`D35`], [Q40], [Somente integração contínua; publicação de imagens apenas em _release_.], [Implantação contínua.],
   [`D36`], [Q41], [RNF-10, RNF-11 e RNF-20 revisados (@sec-rnf-revisados).], [Manter as metas originais.],
   [`D37`], [Q42], [Backups com política de retenção e testes de restauração; retenção de logs (@sec-backup).], [Sem backup.],
@@ -324,12 +323,12 @@ Este capítulo reúne os diagramas de projeto: o diagrama de classes do domínio
       "id", "usuario_id", "nome", "documento", "telefone", "email_contato",
       "ativo", "criado_em", "atualizado_em",
     )),
-    cls((2,0), "cooperando", (
+    cls((2,0), "cooperado", (
       "id", "usuario_id", "matricula", "nome", "cpf", "telefone", "data_ingresso",
       "ativo", "criado_em", "atualizado_em",
     )),
     cls((1,1), "contrato", (
-      "id", "cooperando_id", "cliente_id", "descricao", "valor_total", "modalidade",
+      "id", "cooperado_id", "cliente_id", "descricao", "valor_total", "modalidade",
       "num_parcelas", "dia_vencimento", "data_inicio", "data_fim", "taxa_tipo", "taxa_valor",
       "status", "motivo_reprovacao", "criado_por_id", "aprovado_por_id", "aprovado_em",
       "versao", "criado_em", "atualizado_em",
@@ -340,25 +339,25 @@ Este capítulo reúne os diagramas de projeto: o diagrama de classes do domínio
       "repassado_por_id", "observacao", "versao", "criado_em", "atualizado_em",
     )),
     cls((2,1), "despesa", (
-      "id", "origem", "cooperando_id", "contrato_id", "categoria", "descricao",
+      "id", "origem", "cooperado_id", "contrato_id", "categoria", "descricao",
       "valor", "data_despesa", "criado_em", "atualizado_em",
     )),
     // herança por papel (usuario.papel)
     edge(<cliente>, <usuario>, "--|>", label: text(size: 7pt, style: "italic")[herança], label-side: left, label-sep: 3pt),
-    edge(<cooperando>, <usuario>, "--|>", label: text(size: 7pt, style: "italic")[herança], label-side: left, label-sep: 3pt),
+    edge(<cooperado>, <usuario>, "--|>", label: text(size: 7pt, style: "italic")[herança], label-side: left, label-sep: 3pt),
     // associações (multiplicidades do DER)
     ..rel-cls(<usuario>, <cliente>, "1", "1", "acessa", bend: 35deg),
-    ..rel-cls(<usuario>, <cooperando>, "1", "1", "acessa", bend: -35deg),
+    ..rel-cls(<usuario>, <cooperado>, "1", "1", "acessa", bend: -35deg),
     ..rel-cls(<cliente>, <contrato>, "1", "1..*", "contrata"),
-    ..rel-cls(<cooperando>, <contrato>, "1", "1..*", "executa"),
+    ..rel-cls(<cooperado>, <contrato>, "1", "1..*", "executa"),
     ..rel-cls(<contrato>, <pagamento>, "1", "1..*", "gera"),
-    ..rel-cls(<cooperando>, <despesa>, "0..1", "0..*", "origina"),
+    ..rel-cls(<cooperado>, <despesa>, "0..1", "0..*", "origina"),
     ..rel-cls(<contrato>, <despesa>, "0..1", "0..*", "associa"),
   ),
   caption: [Diagrama de classes do domínio: atributos, associações, multiplicidades e herança por papel. PK/FK/UK conforme o Dicionário de dados.],
 )
 
-Herança de domínio; fisicamente implementada como FK 1:1 (`usuario_id` UK/NN em cliente e cooperando), conforme o Dicionário de dados. A especialização é determinada pelo valor de `usuario.papel` (`ADMINISTRADOR`, `FINANCEIRO`, `MOTORISTA` ou `CLIENTE`): somente `MOTORISTA` e `CLIENTE` possuem classe de especialização (RN14).
+Herança de domínio; fisicamente implementada como FK 1:1 (`usuario_id` UK/NN em cliente e cooperado), conforme o Dicionário de dados. A especialização é determinada pelo valor de `usuario.papel` (`ADMINISTRADOR`, `FINANCEIRO`, `MOTORISTA` ou `CLIENTE`): somente `MOTORISTA` e `CLIENTE` possuem classe de especialização (RN14).
 
 == Diagrama de pacotes
 #figure(
@@ -403,7 +402,7 @@ Herança de domínio; fisicamente implementada como FK 1:1 (`usuario_id` UK/NN e
 )
 
 == Diagramas de sequência dos CRUDs
-Os oito diagramas a seguir cobrem o CRUD de uma tabela (`usuario`, RF-USR-01 a RF-USR-04) e o CRUD que relaciona três ou mais tabelas (`contrato`, com `cooperando`, `cliente`, `usuario` e `pagamento`). Cada passo valida papel, escopo e estado (RN10, RN12). O diagrama de login e renovação de _token_ aparece em @sec-auth.
+Os oito diagramas a seguir cobrem o CRUD de uma tabela (`usuario`, RF-USR-01 a RF-USR-04) e o CRUD que relaciona três ou mais tabelas (`contrato`, com `cooperado`, `cliente`, `usuario` e `pagamento`). Cada passo valida papel, escopo e estado (RN10, RN12). O diagrama de login e renovação de _token_ aparece em @sec-auth.
 
 #figure(
   dg(
@@ -478,7 +477,7 @@ Os oito diagramas a seguir cobrem o CRUD de uma tabela (`usuario`, RF-USR-01 a R
     edge((2,0), (2,6), "--", ..life), edge((3,0), (3,6), "--", ..life),
     seq-msg(0, 1, 1, [1\. `POST /contratos` (MOT, ADM)]),
     seq-msg(1, 2, 2, [2\. valida RN01–RN03 e RN13]),
-    seq-msg(2, 3, 3, [3\. `SELECT cooperando`,\ `cliente` e `usuario` (criador)]),
+    seq-msg(2, 3, 3, [3\. `SELECT cooperado`,\ `cliente` e `usuario` (criador)]),
     seq-msg(2, 3, 4, [4\. `INSERT contrato` (RASCUNHO)]),
     seq-msg(1, 0, 5, [5\. 201 Created], dashed: true),
   ),
@@ -494,7 +493,7 @@ Os oito diagramas a seguir cobrem o CRUD de uma tabela (`usuario`, RF-USR-01 a R
     edge((2,0), (2,5), "--", ..life), edge((3,0), (3,5), "--", ..life),
     seq-msg(0, 1, 1, [1\. `GET /contratos/{id}`]),
     seq-msg(1, 2, 2, [2\. aplica o escopo do papel (RN10)]),
-    seq-msg(2, 3, 3, [3\. `SELECT contrato` com JOIN em\ `cooperando`, `cliente` e `pagamento`]),
+    seq-msg(2, 3, 3, [3\. `SELECT contrato` com JOIN em\ `cooperado`, `cliente` e `pagamento`]),
     seq-msg(1, 0, 4, [4\. 200 OK], dashed: true),
   ),
   caption: [Sequência 6/8 — Consultar contrato (RF-CTR-09; várias tabelas).],
@@ -540,10 +539,12 @@ Cada parte do sistema tem ciclo de vida, ferramentas e verificações próprios;
 #quadro([Repositórios, responsabilidades e artefatos publicados.], (auto, 1fr, 1fr, 1fr),
   table.header[*Repositório*][*Responsabilidade*][*Conteúdo principal*][*Artefato publicado*],
   [`gcc188-api-contract`], [Fonte de verdade da API: recursos, esquemas, erros e segurança.], [Documento OpenAPI 3.1, regras Spectral, projeto de geração Java e empacotamento TypeScript.], [Pacote Maven (DTOs e interfaces) e pacote npm (documento e tipos), ambos no GitHub Packages.],
-  [`gcc188-backend`], [Implementa o contrato: regras de negócio, persistência, segurança.], [Aplicação Spring Boot, migrações Flyway, testes.], [Imagem OCI `ghcr.io/ORG/gcc188-backend`.],
-  [`gcc188-front`], [Interface web (SPA) por papel.], [Aplicação React, mocks MSW, testes.], [Imagem OCI `ghcr.io/ORG/gcc188-front` (Nginx com arquivos estáticos).],
+  [`gcc188-backend`], [Implementa o contrato: regras de negócio, persistência, segurança.], [Aplicação Spring Boot, migrações Flyway, testes.], [Imagem OCI `ghcr.io/gcc188-cooperativa/gcc188-backend`.],
+  [`gcc188-front`], [Interface web (SPA) por papel.], [Aplicação React, mocks MSW, testes.], [Imagem OCI `ghcr.io/gcc188-cooperativa/gcc188-front` (Nginx com arquivos estáticos).],
   [`gcc188-infra`], [Ambiente executável do sistema completo.], [Compose, Caddyfile, _scripts_ de backup, testes ponta a ponta, perfil opcional de observabilidade.], [Nenhum artefato de _runtime_; _tags_ marcam conjuntos de versões testados.],
 )
+
+Além desses quatro repositórios de produto, `gcc188-docs` é o repositório âncora da documentação (requisitos, design, padrões e protótipo), fora da cadeia de artefatos executáveis.
 
 #figure(
   dg(
@@ -670,7 +671,7 @@ O contrato mantém as convenções da seção 10.1 da especificação (base `/ap
 #quadro([Convenções adicionais do contrato.], (auto, 1fr),
   table.header[*Tema*][*Convenção*],
   [Versão do formato], [OpenAPI 3.1. Um arquivo por recurso em `paths/`; esquemas reutilizáveis em `components/`.],
-  [Nomes (D38)], [Campos JSON em `snake_case`, iguais às colunas (`taxa_valor`, `cooperando_id`). `operationId` em `camelCase` com verbo e recurso (`aprovarContrato`). Uma _tag_ por módulo.],
+  [Nomes (D38)], [Campos JSON em `snake_case`, iguais às colunas (`taxa_valor`, `cooperado_id`). `operationId` em `camelCase` com verbo e recurso (`aprovarContrato`). Uma _tag_ por módulo.],
   [Valores monetários (D39)], [Número decimal com duas casas (`multipleOf: 0.01`). O front não soma nem multiplica valores; exibe os valores calculados pela API.],
   [Datas], [`date` (AAAA-MM-DD) para vencimentos e vigência; `date-time` em UTC para instantes (RNF-14).],
   [Enumerações], [Textos em maiúsculas, iguais aos valores do banco (`PENDENTE_APROVACAO`).],
@@ -689,7 +690,7 @@ A geração acontece no repositório do contrato e os resultados são publicados
 #quadro([Artefatos gerados e publicados pelo contrato.], (auto, 1fr, 1fr),
   table.header[*Pacote*][*Conteúdo e geração*][*Consumo*],
   [Maven `br.ufla.gcc188:cooperativa-api-contract`], [Gerador `spring` do OpenAPI Generator em modo somente interfaces (`interfaceOnly`), com `useSpringBoot4` e `useJackson3` (opções disponíveis desde a versão 7.16.0 do gerador). Produz DTOs e uma interface por _tag_ (`ContratosApi`, ...).], [O backend implementa as interfaces nos controladores; o compilador acusa qualquer divergência com o contrato.],
-  [npm `@ORG/api-contract`], [Documento OpenAPI empacotado em um só arquivo (_bundle_) e tipos TypeScript.], [O front gera, em seu próprio repositório, _hooks_ do TanStack Query, esquemas Zod e _handlers_ MSW com Orval (@sec-front-dados).],
+  [npm `@gcc188-cooperativa/api-contract`], [Documento OpenAPI empacotado em um só arquivo (_bundle_) e tipos TypeScript.], [O front gera, em seu próprio repositório, `src/shared/api/schema.d.ts` com `openapi-typescript` e consome os tipos com `openapi-fetch` (@sec-front-dados).],
 )
 
 Essa divisão evita acoplar o contrato à biblioteca de dados do front: o contrato publica o documento; cada consumidor gera o que precisa. A leitura de pacotes do GitHub Packages exige um _token_ mesmo em repositórios públicos; no CI, o `GITHUB_TOKEN` basta, e no computador de desenvolvimento é preciso um _token_ pessoal com permissão de leitura de pacotes (PD02).
@@ -720,29 +721,29 @@ O teste de contrato contra a implementação (Schemathesis) roda no CI do backen
   table.header[*Componente*][*Escolha*][*Observação*],
   [Linguagem], [Java 25 (LTS), com _toolchain_ do Gradle.], [D09. Distribuição Eclipse Temurin no CI e na imagem.],
   [_Build_], [Gradle 9 com Kotlin DSL, catálogo de versões (`libs.versions.toml`) e _wrapper_ versionado.], [Spring Boot 4 oferece suporte ao Gradle 9.],
-  [Framework], [Spring Boot 4.x (Spring Framework 7, Jakarta EE 11, Jackson 3).], [A linha 4.1 é a estável vigente; a 4.2 está prevista para novembro de 2026. Fixar a versão no marco M0 (PD12).],
+  [Framework], [Spring Boot 4.2 (Spring Framework 7, Jakarta EE 11, Jackson 3).], [Linha estável fixada no catálogo de versões (`libs.versions.toml`) e confirmada em PD12.],
   [Web], [Spring MVC.], [Controladores implementam as interfaces geradas do contrato.],
   [Segurança], [Spring Security 7 com Nimbus JOSE (JWT).], [Sem implementação própria de criptografia (@sec-auth).],
   [Persistência], [Spring Data JPA, Hibernate ORM, HikariCP e driver PostgreSQL.], [`open-in-view` desativado; `ddl-auto=validate`.],
   [Migrações], [Flyway com o módulo do PostgreSQL.], [@sec-flyway.],
   [Validação], [Jakarta Bean Validation (Hibernate Validator), com `@CPF` e `@CNPJ`.], [Valida o formato; unicidade é regra de serviço e restrição de banco.],
-  [Mapeamento], [MapStruct.], [D12. Entidade para DTO e DTO para comando.],
+  [Mapeamento], [Manual (`paraResponse`).], [D12. MapStruct não foi adotado; entidade para DTO e DTO para comando manualmente.],
   [Observabilidade], [Actuator, Micrometer e _logs_ estruturados em JSON.], [D15.],
   [Testes], [JUnit Jupiter, AssertJ, Mockito, Spring Security Test, Testcontainers (PostgreSQL), ArchUnit e JaCoCo.], [D20.],
-  [Qualidade], [Spotless (formatação) e Checkstyle (regras básicas).], [Executados no CI e, de forma reduzida, nos ganchos locais.],
+  [Qualidade], [Sem Spotless/Checkstyle no build; JaCoCo exige 95% de instruções e linhas no `check`.], [Acima do mínimo do RNF-11; formatação e revisão em PR.],
   [Imagem], [`bootBuildImage` (Cloud Native Buildpacks), usuário sem privilégio.], [D30. Jib é a alternativa se o tempo de _build_ incomodar.],
 )
 
 == Módulos e camadas <sec-modulos>
 O código é organizado por *módulo de negócio*; dentro de cada módulo, as camadas da seção 9.1 da especificação são mantidas (D10, Δ09). A regra da especificação continua valendo: regras de negócio residem somente na camada de serviço.
 
-#codigo([Estrutura de pacotes do backend (pacote base proposto, PD03).], ```text
+#codigo([Estrutura de pacotes do backend (pacote base adotado, PD03).], ```text
 br.ufla.cooperativa
 ├── CooperativaApplication
 ├── shared/            # erros (ProblemDetail), paginação, Clock, auditoria, escopo do usuário
 ├── auth/              # login, refresh, logout, JWT, CSRF, política de senha
 ├── usuarios/
-├── cooperandos/
+├── cooperados/
 ├── clientes/
 ├── contratos/         # máquina de estados, cálculo de taxa
 ├── pagamentos/        # cronograma, baixa, repasse, estorno
@@ -753,7 +754,7 @@ br.ufla.cooperativa
 
 #quadro([Responsabilidade das camadas dentro de um módulo.], (auto, 1fr),
   table.header[*Pacote*][*Conteúdo*],
-  [`web`], [Controladores que implementam as interfaces geradas; mapeadores MapStruct; `@PreAuthorize` por papel. Não contêm regra de negócio e não acessam `persistence`.],
+  [`web`], [Controladores que implementam as interfaces geradas; mapeadores manuais (`paraResponse`); `@PreAuthorize` por papel. Não contêm regra de negócio e não acessam `persistence`.],
   [`service`], [Casos de uso, regras RN, transações (`@Transactional`), máquina de estados, publicação de eventos de domínio. Recebe o ator (usuário, papel, vínculo) como parâmetro.],
   [`persistence`], [Entidades JPA, repositórios Spring Data, `Specification` de filtro e de escopo.],
 )
@@ -768,7 +769,7 @@ br.ufla.cooperativa
   [A1], [`web` não depende de `persistence`.], [RNF-12],
   [A2], [Classes em `web` e `persistence` não contêm lógica de regra de negócio: somente `service` acessa `Clock` e executa transições de estado.], [RNF-12],
   [A3], [Não há ciclos entre módulos.], [D10],
-  [A4], [Um módulo só usa classes de outro módulo no pacote `service` (tipos públicos) ou eventos.], [D41],
+  [A4], [Não verificada por ArchUnit: entidades JPA de módulos distintos associam-se diretamente (desvio registrado no README do backend).], [D41],
   [A5], [É proibido `Instant.now()`, `LocalDate.now()` e `System.currentTimeMillis()` sem `Clock`.], [D40],
   [A6], [Entidades JPA não são retornadas por controladores.], [RNF-03],
 )
@@ -780,10 +781,10 @@ br.ufla.cooperativa
   [RN05], [`CronogramaPagamentos` em `pagamentos.service`; resíduo de arredondamento na última parcela.], [Teste unitário e propriedade "soma das parcelas é igual ao total" (CA-01).],
   [RN06, RN07], [`PagamentoService` e `ContratoService`; transições por tabela de estados.], [Teste de integração (CA-03, CA-07).],
   [RN08], [`DespesaService`; `CHECK` condicional no banco.], [Teste de integração (CA-06).],
-  [RN10], [`EscopoDoUsuario` em `shared`: gera a `Specification` que restringe por cooperando ou cliente.], [Teste de integração (CA-04) e teste parametrizado da matriz de permissões.],
+  [RN10], [`EscopoDoUsuario` em `shared`: gera a `Specification` que restringe por Cooperado ou Cliente.], [Teste de integração (CA-04) e teste parametrizado da matriz de permissões.],
   [RN11], [Serviços de cadastro: inativação em vez de exclusão; sem método de exclusão em pagamento.], [Teste de integração.],
   [RN12], [`ContratoEstados`: mapa de transições permitidas por estado e papel; quem elabora não aprova.], [Teste unitário exaustivo das transições (CA-05).],
-  [RN14], [`CooperandoService` e `ClienteService`: criação do usuário e do vínculo em uma transação.], [Teste de integração (falha parcial desfaz tudo).],
+  [RN14], [`CooperadoService` e `ClienteService`: criação do usuário e do vínculo em uma transação.], [Teste de integração (falha parcial desfaz tudo).],
   [RN15], [Serviços de aprovação, baixa e repasse gravam o ator e o instante.], [Teste de integração.],
 )
 
@@ -795,7 +796,7 @@ br.ufla.cooperativa
 - *Comando concorrente* (baixa, repasse, aprovação): a segunda execução encontra o estado já alterado e responde 409 pela validação da transição (RN12, RN04); se as duas leem o mesmo estado ao mesmo tempo, a falha de versão do Hibernate é traduzida também em 409.
 
 == Persistência
-- *Filtros e escopo* (D11): cada recurso tem uma `Specification` de filtro (parâmetros da consulta) combinada por `and` com a de escopo (RN10). Como a restrição de escopo faz parte da consulta, um registro de outro cooperando simplesmente não é encontrado e a resposta é 404 (RNF-03).
+- *Filtros e escopo* (D11): cada recurso tem uma `Specification` de filtro (parâmetros da consulta) combinada por `and` com a de escopo (RN10). Como a restrição de escopo faz parte da consulta, um registro de outro Cooperado simplesmente não é encontrado e a resposta é 404 (RNF-03).
 - *Ordenação:* `sort` aceita apenas campos de uma lista permitida por recurso; qualquer outro valor responde 400. O tamanho máximo de página é 100 (RNF-08).
 - *Relatórios:* consultas JPQL ou SQL nativo com projeções para DTOs, em transação somente leitura, no módulo `relatorios`.
 - *Desempenho:* associações `LAZY`; carga de detalhe com `EntityGraph`; `default_batch_fetch_size` para evitar o problema N+1.
@@ -845,7 +846,7 @@ O backend segue o fator III dos 12 fatores (WIGGINS, 2017): configuração por a
 = Banco de dados
 
 == Servidor e convenções
-O banco é PostgreSQL em contêiner próprio, com volume persistente e a versão _major_ fixada em `versions.env` (PD11). Convenções (D18, D19):
+O banco é PostgreSQL 18, em contêiner próprio, com volume persistente e a versão _major_ fixada em `versions.env` (PD11). Convenções (D18, D19):
 
 - chaves `BIGINT GENERATED ALWAYS AS IDENTITY`; o DER da especificação não muda;
 - enumerações como `VARCHAR` com `CHECK`, porque acrescentar valor a `ENUM` nativo exige comandos especiais e remover valor não é suportado;
@@ -869,7 +870,7 @@ As migrações ficam em `src/main/resources/db/migration` e são aplicadas na in
 
 #codigo([Sequência inicial de migrações (nomes ilustrativos).], ```text
 V202611101000__criar_usuario.sql
-V202611101010__criar_cooperando_e_cliente.sql
+V202611101010__criar_cooperado_e_cliente.sql
 V202611101020__criar_contrato.sql
 V202611101030__criar_pagamento.sql
 V202611101040__criar_despesa.sql
@@ -883,7 +884,7 @@ O modelo da especificação é mantido, com os acréscimos de Δ05 e Δ06. As co
 #codigo([DDL de `contrato` e `pagamento` com as restrições da especificação.], ```sql
 CREATE TABLE contrato (
   id                BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  cooperando_id     BIGINT        NOT NULL REFERENCES cooperando (id),
+  cooperado_id      BIGINT        NOT NULL REFERENCES cooperado (id),
   cliente_id        BIGINT        NOT NULL REFERENCES cliente (id),
   descricao         VARCHAR(500)  NOT NULL,
   valor_total       NUMERIC(12,2) NOT NULL CHECK (valor_total > 0),
@@ -942,7 +943,7 @@ CREATE TABLE pagamento (
 CREATE TABLE refresh_token (
   id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   usuario_id  BIGINT      NOT NULL REFERENCES usuario (id),
-  token_hash  CHAR(64)    NOT NULL UNIQUE,   -- SHA-256 em hexadecimal; o valor puro nunca é gravado
+  token_hash  VARCHAR(64) NOT NULL UNIQUE,   -- SHA-256 em hexadecimal; o valor puro nunca é gravado
   familia     UUID        NOT NULL,          -- cadeia de rotação
   expira_em   TIMESTAMPTZ NOT NULL,
   usado_em    TIMESTAMPTZ,                   -- preenchido ao ser trocado por um novo
@@ -954,10 +955,10 @@ CREATE TABLE refresh_token (
 #quadro([Índices (o PostgreSQL não cria índices automaticamente em chaves estrangeiras).], (auto, 1fr),
   table.header[*Índice*][*Finalidade*],
   [`uq_usuario_email` em `lower(email)`], [E-mail único sem distinguir maiúsculas (RN14).],
-  [`ix_contrato_cooperando (cooperando_id, status)`], [Escopo do motorista e filtros de listagem.],
+  [`ix_contrato_cooperado (cooperado_id, status)`], [Escopo do motorista e filtros de listagem.],
   [`ix_contrato_cliente (cliente_id, status)`], [Escopo do cliente e filtros de listagem.],
   [`ix_pagamento_status_venc (status, data_vencimento)`], [Atraso, painel e relatórios de inadimplência (RF-PAG-05, RF-REL-03).],
-  [`ix_despesa_coop_data (cooperando_id, data_despesa)`], [Extrato do cooperando e escopo do motorista.],
+  [`ix_despesa_coop_data (cooperado_id, data_despesa)`], [Extrato do Cooperado e escopo do motorista.],
   [`ix_despesa_origem_cat_data (origem, categoria, data_despesa)`], [Totais por categoria e período (RF-DSP-05).],
   [`ix_refresh_usuario (usuario_id)`], [Revogação de todos os _tokens_ de um usuário.],
 )
@@ -991,7 +992,7 @@ A autenticação é própria, com Spring Security (D21), e reaproveita bibliotec
 
 #quadro([Credenciais e _cookies_.], (auto, 1fr, 1fr),
   table.header[*Item*][*Característica*][*Atributos do _cookie_*],
-  [`ACCESS_TOKEN`], [JWT assinado com HMAC-SHA256, validade de 15 minutos. _Claims_: `sub` (id do usuário), `papel`, `vinculo` (id do cooperando ou do cliente), `iat`, `exp` e `jti`.], [`HttpOnly; Secure; SameSite=Strict; Path=/api`],
+  [`ACCESS_TOKEN`], [JWT assinado com HMAC-SHA256, validade de 15 minutos. _Claims_: `sub` (id do usuário), `papel`, `vinculo` (id do Cooperado ou do Cliente), `iat`, `exp` e `jti`.], [`HttpOnly; Secure; SameSite=Strict; Path=/api`],
   [`REFRESH_TOKEN`], [Valor aleatório de 256 bits; no banco fica apenas o SHA-256. Validade de 7 dias, rotativo.], [`HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`],
   [`XSRF-TOKEN`], [Valor aleatório para proteção CSRF; o front o lê e o devolve no cabeçalho `X-XSRF-TOKEN`.], [`Secure; SameSite=Strict; Path=/` (legível pelo JavaScript)],
 )
@@ -1030,7 +1031,7 @@ O prefixo `__Host-` não é usado porque exige `Path=/`, o que impediria restrin
 Além de `SameSite=Strict`, requisições `POST`, `PUT`, `PATCH` e `DELETE` exigem o cabeçalho `X-XSRF-TOKEN` igual ao _cookie_ `XSRF-TOKEN` (padrão _double submit_ do Spring Security para SPAs; OWASP, [s. d.]). A ausência responde 403 (CA-11). O proxy acrescenta HSTS, `Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy` e `frame-ancestors 'none'` (@sec-tls).
 
 == Senhas e contas
-#quadro([Política de senhas e de contas (a validar, PD04 e PD05).], (auto, 1fr),
+#quadro([Política de senhas e de contas (PD04 e PD05).], (auto, 1fr),
   table.header[*Tema*][*Política*],
   [Armazenamento], [_Hash_ `bcrypt` com custo 12 pelo `DelegatingPasswordEncoder`, que grava o prefixo do algoritmo e permite migrar para Argon2 sem perder as senhas existentes (RNF-01).],
   [Tamanho], [Mínimo de 12 e máximo de 72 bytes (limite do `bcrypt`); sem regras de composição obrigatórias e com bloqueio de senhas comuns. A orientação do NIST (NIST, 2025) privilegia o tamanho em vez da composição e indica 15 caracteres como mínimo para senha usada isoladamente; a equipe pode adotar esse valor (PD04).],
@@ -1060,12 +1061,12 @@ O PHP foi considerado, mas descartado: o backend em Java já concentra regras e 
   table.header[*Componente*][*Escolha*][*Observação*],
   [Linguagem e _build_], [TypeScript em modo estrito; Vite.], [Node LTS; npm com `package-lock.json` versionado e `npm ci` no CI.],
   [Biblioteca de interface], [React 19.2 ou superior.], [Requisito do Mantine 9.],
-  [Componentes], [Mantine 9 (`core`, `hooks`, `dates`, `notifications`, `modals`, `charts`).], [Formulários, tabelas, diálogos de confirmação (RF-WEB-10) e gráficos do painel (RF-WEB-08) prontos.],
-  [Tabelas de dados], [`mantine-datatable` ou TanStack Table sobre o `Table` do Mantine.], [Confirmar a compatibilidade com o Mantine 9 no marco M2 (PD06).],
+  [Componentes], [Mantine 9 (`core`, `hooks`, `form`, `modals` e `notifications`) e `dayjs`.], [Formulários, tabelas, diálogos de confirmação (RF-WEB-10), gráficos do painel (RF-WEB-08) e datas pt-BR.],
+  [Tabelas de dados], [Componente próprio `shared/ui/tabela.tsx` sobre `Table` do Mantine, ordenável e responsivo.], [PD06; `mantine-datatable` não adotado.],
   [Rotas], [React Router.], [Rotas protegidas por papel.],
   [Dados do servidor], [TanStack Query.], [_Cache_, estados de carregamento e erro (RNF-17).],
-  [Formulários e validação], [React Hook Form e Zod (`@hookform/resolvers`).], [Esquemas Zod gerados do contrato (RF-WEB-04).],
-  [Cliente da API e _mocks_], [Orval (gera _hooks_, esquemas Zod e _handlers_ MSW).], [Entrada: documento do pacote `@ORG/api-contract`.],
+  [Formulários e validação], [`@mantine/form`, com erros do servidor aplicados aos campos (`aplicarErros`).], [React Hook Form e Zod postergados (B4); RF-WEB-04.],
+  [Cliente da API e _mocks_], [`openapi-typescript` gera os tipos em `src/shared/api/schema.d.ts`; `openapi-fetch` consome a API e MSW simula respostas.], [Entrada: pacote npm `@gcc188-cooperativa/api-contract`; Orval postergado (B4).],
   [Formatação], [`Intl` e `dayjs` em `pt-BR`.], [RNF-21.],
   [Testes], [Vitest, Testing Library, MSW e `vitest-axe`.], [D26.],
   [Qualidade], [ESLint (`typescript-eslint`, `react-hooks`, `jsx-a11y`) e Prettier.], [Executados no CI e nos ganchos locais.],
@@ -1074,28 +1075,26 @@ O PHP foi considerado, mas descartado: o backend em Java já concentra regras e 
 == Organização do código
 #codigo([Estrutura de diretórios do front-end.], ```text
 src/
-├── app/              # provedores, roteador, layout (AppShell), tema do Mantine
-├── features/         # um diretório por módulo
-│   ├── auth/  usuarios/  cooperandos/  clientes/
-│   ├── contratos/  pagamentos/  despesas/  relatorios/  painel/
-│   └── (em cada um) pages/  components/  forms/  hooks/
+├── app/              # bootstrap, provedores, tema e layout (AppShell)
+├── features/         # um diretório por módulo (auth, usuários, cooperados, clientes,
+│   └── ...           # contratos, pagamentos, despesas, relatórios, painel)
 ├── shared/
-│   ├── api/          # fetch com tratamento de 401, 403, 409 e 422
-│   ├── generated/    # saída do Orval (não versionada)
-│   ├── permissions/  # matriz de permissões (espelho da seção de permissões)
-│   ├── ui/           # ListPage, FormPage, DetailPage, ConfirmButton, Dinheiro, Data
-│   └── lib/          # formatadores pt-BR
-├── mocks/            # handlers MSW e cenários
+│   ├── api/          # cliente `openapi-fetch`, `schema.d.ts` gerado e opções
+│   ├── permissions/  # matriz de permissões e `acoesDisponiveis`
+│   └── ui/           # CadastroLista, CadastroForm, Tabela, Campo, confirmação, Dinheiro, Data
+├── mocks/            # handlers MSW, banco simulado e cenários
+├── test/             # setup e utilitários de teste
+├── styles.css
 └── main.tsx
 ```)
 
 == Dados e contrato <sec-front-dados>
-O Orval lê o documento OpenAPI do pacote npm e gera, a cada `npm run generate` (executado antes do `dev`, dos testes e do _build_), os _hooks_, os esquemas Zod e os _handlers_ MSW em `src/shared/generated/`, diretório que não é versionado. Assim, uma mudança no contrato que quebra o front aparece como erro de compilação, e não como falha em tempo de execução.
+O `npm run generate:api` executa `openapi-typescript` sobre o documento OpenAPI do pacote npm e gera `src/shared/api/schema.d.ts`, que é versionado. O CI regenera esse arquivo e falha se houver diferença (`git diff --exit-code`); assim, uma mudança no contrato aparece como erro de compilação, e não como falha em tempo de execução. O `openapi-fetch` tipado consome o schema em `shared/api/client.ts`, e os _handlers_ MSW em `src/mocks/` simulam respostas para desenvolvimento e testes. Orval, Zod e React Hook Form ficaram postergados (B4).
 
 O cliente HTTP (`shared/api`) padroniza o tratamento de respostas:
 
 - *401:* tenta uma única renovação (`POST /auth/refresh`), com uma só chamada simultânea compartilhada entre as requisições pendentes; se falhar, limpa a sessão e redireciona ao _login_ (RF-WEB-01, CA-10);
-- *400 e 422:* converte `campos_invalidos` em erros do React Hook Form, exibidos junto ao campo (RF-WEB-04, CA-09);
+- *400 e 422:* `aplicarErros` converte `campos_invalidos` em erros do `@mantine/form`, exibidos junto ao campo (RF-WEB-04, CA-09);
 - *403 e 409:* notificação com a mensagem do problema; no 409, os dados são recarregados;
 - *escrita:* lê o _cookie_ `XSRF-TOKEN` e o envia em `X-XSRF-TOKEN`.
 
@@ -1105,11 +1104,11 @@ Regras de formatação: valores monetários exibidos com `Intl.NumberFormat('pt-
 Como o _token_ não é legível pelo JavaScript, a SPA obtém usuário, papel e vínculo por `GET /auth/me` ao iniciar e guarda o resultado no contexto de sessão. O módulo `shared/permissions` contém uma tabela `ação → papéis` que espelha a matriz de permissões; menus, rotas e botões consultam essa tabela (RF-WEB-02, RF-WEB-11). A função pura `acoesDisponiveis(contrato, papel)` calcula as transições visíveis no detalhe do contrato (RF-WEB-05, RN12) e tem teste exaustivo (CA-08). A API continua sendo a autoridade (RNF-03).
 
 == Telas padronizadas
-Para reduzir o esforço (R7), as telas reutilizam três componentes:
+Para reduzir o esforço (R7), as telas reutilizam componentes de `shared/ui`:
 
-- `ListPage`: filtros, ordenação e paginação mantidos na _query string_ (a lista filtrada pode ser compartilhada por link), estados de carregamento, vazio e erro (RF-WEB-03, RNF-17);
-- `FormPage`: formulário de criação e edição com validação Zod e erros do servidor (RF-WEB-04);
-- `DetailPage`: detalhe com ações condicionadas ao papel e ao estado, e diálogo de confirmação para ações irreversíveis (RF-WEB-05, RF-WEB-10).
+- `CadastroLista` e `Tabela`: filtros, ordenação, paginação e ações por linha, com estados de carregamento, vazio e erro (RF-WEB-03, RNF-17);
+- `CadastroForm` e `Campo`: formulário de criação e edição com `@mantine/form` e erros do servidor junto ao campo (RF-WEB-04);
+- `confirmar` e `Acoes`: diálogo de confirmação para ações irreversíveis e ações condicionadas ao papel e ao estado, como no detalhe do contrato (RF-WEB-05, RF-WEB-10).
 
 == Prototipagem sem backend
 - `npm run dev:mock` sobe o Vite com MSW; as respostas vêm dos exemplos do contrato e de cenários em `src/mocks/` (por exemplo, contrato pendente de aprovação, pagamento em atraso, erro 422). Permite construir e revisar uma tela antes de o backend existir (D25).
@@ -1117,7 +1116,7 @@ Para reduzir o esforço (R7), as telas reutilizam três componentes:
 - O Prism, executado a partir do repositório do contrato, serve o mesmo documento como _mock_ HTTP para ferramentas externas e testes manuais.
 
 == Entrega
-A imagem do front é construída em dois estágios: um estágio Node executa `npm ci`, `npm run generate` e `npm run build`; o estágio final usa Nginx sem privilégios apenas para servir os arquivos, com retorno a `index.html` nas rotas da SPA, cache longo para `/assets/` (nomes com _hash_), sem cache para `index.html` e uma rota `/healthz`. Como o front acessa `/api` na mesma origem, a imagem não precisa de configuração em tempo de execução. O acesso ao pacote npm privado durante o _build_ usa um _secret_ do BuildKit, que não permanece na imagem.
+A imagem do front é construída em dois estágios: um estágio Node executa `npm ci` e `npm run build` (o `schema.d.ts` é versionado e o CI o confere contra o pacote do contrato); o estágio final usa Nginx sem privilégios apenas para servir os arquivos, com retorno a `index.html` nas rotas da SPA, cache longo para `/assets/` (nomes com _hash_), sem cache para `index.html` e uma rota `/healthz`. Como o front acessa `/api` na mesma origem, a imagem não precisa de configuração em tempo de execução. O acesso ao pacote npm privado durante o _build_ usa um _secret_ do BuildKit, que não permanece na imagem.
 
 // ───────────────────────── 9. Infraestrutura ─────────────────────────
 = Infraestrutura e implantação (`gcc188-infra`) <sec-infra>
@@ -1142,8 +1141,8 @@ gcc188-infra/
 #quadro([Serviços, redes e verificações de saúde.], (auto, 1fr, auto, 1fr),
   table.header[*Serviço*][*Imagem*][*Rede*][*Saúde e observações*],
   [`proxy`], [`caddy:<versão>` (fixada em `versions.env`).], [`edge`], [Únicos portos publicados (80 e 443). TLS, cabeçalhos de segurança, roteamento e _logs_ de acesso em JSON.],
-  [`front`], [`ghcr.io/ORG/gcc188-front:${FRONT_VERSION}`], [`edge`], [`GET /healthz`. Sem privilégios, sistema de arquivos somente leitura.],
-  [`backend`], [`ghcr.io/ORG/gcc188-backend:${BACKEND_VERSION}`], [`edge`, `internal`], [_Readiness_ em `:8081/actuator/health/readiness` (porta de gerenciamento não publicada). _Secrets_ por arquivos. Só inicia depois de o banco ficar saudável.],
+  [`front`], [`ghcr.io/gcc188-cooperativa/gcc188-front:${FRONT_VERSION}`], [`edge`], [`GET /healthz`. Sem privilégios, sistema de arquivos somente leitura.],
+  [`backend`], [`ghcr.io/gcc188-cooperativa/gcc188-backend:${BACKEND_VERSION}`], [`edge`, `internal`], [_Readiness_ em `:8081/actuator/health/readiness` (porta de gerenciamento não publicada). _Secrets_ por arquivos. Só inicia depois de o banco ficar saudável.],
   [`db`], [`postgres:${POSTGRES_MAJOR}`], [`internal`], [`pg_isready`. Volume `pgdata`. Porta não publicada em produção; em desenvolvimento, vinculada a 127.0.0.1.],
   [`backup`], [Imagem própria mínima com cliente do PostgreSQL e agendador.], [`internal`], [Executa `backup.sh` diariamente; volume `backups`.],
 )
@@ -1227,10 +1226,10 @@ Os ganchos são uma conveniência para falhar cedo; o CI executa as mesmas verif
 
 #quadro([Ganchos locais por repositório.], (auto, 1fr, 1fr, 1fr),
   table.header[*Repositório*][*pre-commit*][*commit-msg*][*pre-push*],
-  [`gcc188-backend`], [`spotlessApply` nos arquivos alterados.], [commitlint (_Conventional Commits_).], [`./gradlew test` (testes unitários).],
-  [`gcc188-front`], [Prettier e ESLint com correção nos arquivos alterados.], [commitlint.], [`tsc --noEmit` e `vitest run`.],
-  [`gcc188-api-contract`], [Spectral e Prettier nos YAML alterados.], [commitlint.], [Verificação de geração Java e TypeScript.],
-  [`gcc188-infra`], [`yamllint`, `hadolint`, `shellcheck` e `docker compose config -q`.], [commitlint.], [—],
+  [`gcc188-backend`], [—.], [commitlint (_Conventional Commits_).], [`./gradlew test --tests '*Test' -x jacocoTestReport` (testes unitários).],
+  [`gcc188-front`], [Prettier e ESLint com correção nos arquivos alterados.], [commitlint.], [`npm run typecheck` e `npx vitest run`.],
+  [`gcc188-api-contract`], [Spectral e Prettier nos YAML alterados.], [commitlint.], [`npm run bundle` e `(cd ts && npm run build && npm run typecheck)`.],
+  [`gcc188-infra`], [`yamllint`, `shellcheck`, `hadolint` e `docker compose config -q`.], [commitlint.], [—],
 )
 
 == Pipelines por repositório
@@ -1238,29 +1237,29 @@ Todos os _workflows_ ficam em `.github/workflows/` e usam GitHub Actions (D32). 
 
 #quadro([Verificações dos repositórios `gcc188-backend` e `gcc188-front`.], (auto, 1fr, 1fr),
   table.header[*Verificação*][*Backend*][*Front*],
-  [Estilo e tipos], [`spotlessCheck` e Checkstyle.], [ESLint, Prettier (`--check`) e `tsc --noEmit`.],
-  [Testes], [Unitários e de integração com Testcontainers; JaCoCo com limite mínimo (RNF-11); regras ArchUnit.], [Vitest com cobertura; verificação de acessibilidade com `vitest-axe`.],
-  [Contrato], [Sobe a aplicação e executa o Schemathesis contra o documento do contrato (testa cada recurso com entradas geradas).], [Geração do cliente a partir do pacote do contrato e compilação.],
-  [_Build_], [`bootBuildImage` (sem publicar).], [`npm run build` com orçamento de tamanho do pacote inicial.],
-  [Desempenho e acessibilidade], [—], [Lighthouse CI sobre o _build_ servido (orçamentos em @sec-rnf-revisados).],
-  [Segurança], [CodeQL (Java), revisão de dependências no PR e varredura da imagem (Trivy).], [CodeQL (JavaScript e TypeScript), `npm audit` (dependências de produção), revisão de dependências no PR e varredura da imagem (Trivy).],
+  [Estilo e tipos], [Sem Spotless/Checkstyle no build; formatação e revisão em PR.], [ESLint, Prettier (`--check`), `tsc --noEmit` e conferência do `schema.d.ts` gerado contra o pacote do contrato.],
+  [Testes], [Unitários e de integração com Testcontainers; JaCoCo exige 95% de instruções e linhas (RNF-11); regras ArchUnit A1, A2, A3, A5 e A6.], [Vitest com cobertura e verificação de acessibilidade com `vitest-axe`.],
+  [Contrato], [Sobe a aplicação e executa o Schemathesis contra o documento do contrato publicado (testa cada recurso com entradas geradas).], [Geração dos tipos a partir do pacote do contrato e compilação (`npm run build`).],
+  [_Build_], [`./gradlew build` e `bootBuildImage` (sem publicar).], [`npm run build`; orçamento de tamanho do pacote inicial previsto para o M6.],
+  [Desempenho e acessibilidade], [—], [`vitest-axe`; Lighthouse CI sobre o _build_ servido previsto para o M6 (orçamentos em @sec-rnf-revisados).],
+  [Segurança], [CodeQL (Java) e varredura Trivy da imagem (não bloqueante, `continue-on-error`).], [`npm audit --omit=dev --audit-level=high` (dependências de produção); CodeQL e Trivy previstos no endurecimento.],
   [Governança], [commitlint no título do PR e nos _commits_; `source-branch-guard` para PRs em `master`.], [Idem.],
-  [Migrações], [Aplicação das migrações em banco vazio e sobre o esquema da última _tag_.], [—],
+  [Migrações], [Aplicação das migrações em banco vazio e sobre o esquema da última _tag_ (`migracoes`).], [—],
 )
 
 #quadro([Verificações dos repositórios `gcc188-api-contract` e `gcc188-infra`.], (auto, 1fr),
   table.header[*Repositório*][*Verificações*],
-  [`gcc188-api-contract`], [Spectral, oasdiff contra a última _tag_, compilação do projeto Java gerado, `tsc` do pacote TypeScript, `mock-smoke` com Prism, Prettier e commitlint (@sec-verif-contrato).],
-  [`gcc188-infra`], [`yamllint`, `hadolint`, `shellcheck`, `docker compose config`, Trivy na configuração, *teste ponta a ponta* (sobe o Compose com as versões de `versions.env` e executa o Playwright: fluxo de login, aprovação de contrato, baixa e repasse, CA-08 a CA-10) e *teste de backup* (gera dados, executa `backup.sh` e valida com `restore-check.sh`).],
+  [`gcc188-api-contract`], [Spectral e Redocly, oasdiff contra a última _tag_, compilação do projeto Java gerado, `tsc` do pacote TypeScript, `mock-smoke` com Prism, Prettier, yamllint e commitlint (@sec-verif-contrato).],
+  [`gcc188-infra`], [`yamllint`, `hadolint`, `shellcheck`, gate de `versions.env`, `docker compose config` nos perfis dev/ci/source/prod, Trivy na configuração, *teste ponta a ponta* (Playwright com o Compose e as versões de `versions.env`: fluxo de login, aprovação de contrato, baixa e repasse, RF-WEB, CA-08 a CA-12 e CA-15) e *teste de backup* (gera dados, executa `backup.sh` e valida com `restore-check.sh`, CA-13). O desempenho (k6) roda no PR de release.],
 )
 
-Os testes ponta a ponta ficam no repositório de infraestrutura porque validam o conjunto, e é ali que o Compose do sistema completo existe. Eles usam as imagens `edge` mais recentes de `develop` em execuções agendadas e as versões fixadas em `versions.env` nos PRs.
+Os testes ponta a ponta ficam no repositório de infraestrutura porque validam o conjunto, e é ali que o Compose do sistema completo existe. Eles usam as imagens `edge` mais recentes de `develop` em execuções agendadas (`e2e-edge`) e as versões fixadas em `versions.env` nos PRs. O front é construído do fonte da tag fixada no CI para validar o `Dockerfile`.
 
 == Publicação de imagens e pacotes
 - *Em _push_ para `develop`:* o backend e o front publicam imagens `edge` e `sha-<commit>` no GHCR, para alimentar os testes ponta a ponta. Não há implantação (D35).
 - *Em _release_ publicada:* publicação das imagens com as etiquetas `X.Y.Z` e `X.Y`, além dos rótulos OCI (`org.opencontainers.image.source`, `version` e `revision`), que ligam a imagem ao repositório. O contrato publica os pacotes Maven e npm com a mesma versão.
 - *Atualização de versões:* o Dependabot abre PRs para Gradle, npm, GitHub Actions, Docker e Docker Compose. As versões das imagens em `versions.env` avançam por PR no repositório de infraestrutura, que só passa se o teste ponta a ponta passar.
-- *Cadeia de suprimentos:* varredura de vulnerabilidades da imagem e da árvore de dependências; atestado de proveniência da imagem é recomendável e opcional.
+- *Cadeia de suprimentos:* Trivy na imagem do backend (não bloqueante hoje), Trivy na configuração da infraestrutura, `npm audit` nas dependências de produção do front, Dependabot e CodeQL no backend; atestado de proveniência da imagem é recomendável e opcional.
 
 // ───────────────────────── 11. Segurança ─────────────────────────
 = Segurança: visão consolidada
@@ -1275,7 +1274,7 @@ Os testes ponta a ponta ficam no repositório de infraestrutura porque validam o
   [Injeção de SQL], [JPA parametrizado; `sort` com lista permitida; nenhuma concatenação de SQL.], [Backend],
   [Vazamento em respostas e _logs_], [Entidades nunca expostas; erro 500 sem detalhes; _logs_ sem dados pessoais.], [Backend],
   [Interceptação], [TLS no proxy; HSTS; `Secure` nos _cookies_.], [Proxy],
-  [Dependência ou imagem vulnerável], [Dependabot, CodeQL, Trivy e revisão de dependências bloqueando PR.], [CI],
+  [Dependência ou imagem vulnerável], [Dependabot, CodeQL (backend), `npm audit` (front) e Trivy (backend não bloqueante; configuração da infraestrutura bloqueante); revisão em PR.], [CI],
   [Segredo no repositório], [Segredos fora do Git; arquivos 0400; varredura de segredos do GitHub ativada.], [Infra, CI],
   [Perda de dados], [Backup diário, cópia externa e teste de restauração.], [Infra],
 )
@@ -1288,11 +1287,11 @@ Os testes ponta a ponta ficam no repositório de infraestrutura porque validam o
   table.header[*Nível*][*Escopo*][*Ferramentas e local*],
   [Unitário], [Regras puras: taxa, cronograma, estados, `acoesDisponiveis`, formatadores.], [JUnit e AssertJ (backend); Vitest (front).],
   [Fatia (_slice_)], [Controlador com segurança (`@WebMvcTest`); repositórios e `Specification` (`@DataJpaTest` com PostgreSQL real).], [Spring Test e Testcontainers.],
-  [Integração], [Aplicação completa com banco real; CA-01 a CA-07, CA-11, CA-12 e CA-14; matriz de permissões.], [`@SpringBootTest`, Testcontainers.],
+  [Integração], [Aplicação completa com banco real; CA-01 a CA-07, CA-11, CA-12 e CA-14; matriz de permissões.], [`@SpringBootTest`, Testcontainers, Jacoco e ArchUnit.],
   [Contrato], [A implementação respeita o documento (formatos, códigos, esquemas).], [Schemathesis no CI do backend.],
   [Componente (front)], [Telas com API simulada: CA-08 a CA-10, erros do servidor em campos, acessibilidade.], [Vitest, Testing Library, MSW e `vitest-axe`.],
-  [Ponta a ponta], [Sistema integrado em Compose: fluxo principal e CA-08 a CA-10.], [Playwright, no repositório de infraestrutura.],
-  [Não funcional], [Desempenho (k6) e orçamentos do front (Lighthouse CI).], [k6 em `gcc188-infra/e2e`; Lighthouse CI no front.],
+  [Ponta a ponta], [Sistema integrado em Compose: fluxo principal, RF-WEB, CA-08 a CA-12 e CA-15; CA-13 no teste de backup.], [Playwright, no repositório de infraestrutura.],
+  [Não funcional], [Desempenho (k6) e orçamentos do front (Lighthouse CI previsto para o M6).], [k6 em `gcc188-infra/e2e`; Lighthouse CI pendente no front.],
 )
 
 Os testes automatizados cobrem cada RN pelo menos uma vez (RNF-11). Testes que dependem de data usam um `Clock` fixo.
@@ -1316,15 +1315,15 @@ Os valores abaixo substituem os originais onde indicado (D36). As metas de desem
   table.header[*ID*][*Requisito revisado ou novo*][*Valor anterior*][*Verificação*],
   [RNF-02], [_Token_ de acesso com validade de 15 min; _refresh token_ de 7 dias, rotativo; HTTPS na implantação.], [Validade máxima de 60 min.], [Teste de integração],
   [RNF-10], [No ambiente de referência (backend com 1 CPU e 1 GiB, PostgreSQL com 1 GiB, 10 usuários virtuais) e com massa de 1.000 contratos, 12.000 pagamentos e 5.000 despesas: listagens com p95 de até 800 ms; comandos (aprovar, baixa, repasse) com p95 de até 1 s; relatórios com p95 de até 2 s.], [p95 ≤ 500 ms para até 10 mil registros em ambiente local.], [k6, antes de cada _release_],
-  [RNF-11], [Cobertura de linhas de pelo menos 70% na camada de serviço (limite no JaCoCo) e toda RN com teste. No front, pelo menos 60% das linhas em `shared/lib`, `shared/permissions` e `hooks`, excluindo componentes puramente visuais.], [Cobertura de 70% da camada de serviço.], [JaCoCo e Vitest no CI],
-  [RNF-12], [Pacotes por módulo com camadas internas; regras A1 a A6 verificadas por ArchUnit.], [Arquitetura em camadas, por revisão.], [ArchUnit],
+  [RNF-11], [No backend, cobertura de pelo menos 95% de instruções e linhas (limite do JaCoCo no `check`) e toda RN com teste. No front, pelo menos 95% de linhas, statements e funções e 90% de ramos em `src/shared/**` e `src/features/auth/**`, excluindo `schema.d.ts` e testes.], [Cobertura de 70% da camada de serviço.], [JaCoCo e Vitest no CI],
+  [RNF-12], [Pacotes por módulo com camadas internas; regras A1, A2, A3, A5 e A6 verificadas por ArchUnit (A4 não aplicada por associações JPA entre módulos).], [Arquitetura em camadas, por revisão.], [ArchUnit],
   [RNF-15], [O ambiente completo sobe com um comando a partir do repositório de infraestrutura, em máquina com Docker, sem instalar Java ou Node.], [Execução reproduzível via README.], [Teste ponta a ponta],
   [RNF-19], [_Cookies_ `HttpOnly`, `Secure` e `SameSite=Strict`; proteção CSRF; CSP; mesma origem, sem CORS habilitado.], [CORS restrito à origem do front.], [Teste e revisão],
-  [RNF-20], [Lighthouse CI em predefinição de computador sobre o _build_ servido: LCP de até 2,5 s, pontuação de desempenho de pelo menos 80 e JavaScript inicial de até 350 kB compactado.], [Tela inicial em até 3 s em rede local.], [Lighthouse CI],
-  [RNF-18], [Complemento: pontuação de acessibilidade do Lighthouse de pelo menos 90 e nenhuma violação grave do `axe` nas telas cobertas por teste.], [Meta de WCAG 2.1 AA, sem medida.], [`vitest-axe`, Lighthouse CI],
+  [RNF-20], [Lighthouse CI em predefinição de computador sobre o _build_ servido: LCP de até 2,5 s, pontuação de desempenho de pelo menos 80 e JavaScript inicial de até 350 kB compactado (previsão para o M6).], [Tela inicial em até 3 s em rede local.], [Lighthouse CI],
+  [RNF-18], [Complemento: pontuação de acessibilidade do Lighthouse de pelo menos 90 (prevista para o M6) e nenhuma violação grave do `axe` nas telas cobertas por teste.], [Meta de WCAG 2.1 AA, sem medida.], [`vitest-axe`, Lighthouse CI],
   [RNF-22], [Disponibilidade e recuperação: RPO de 24 h e RTO de 4 h; _backup_ diário; restauração testada (CA-13).], [Novo.], [`restore-check`],
   [RNF-23], [Observabilidade: _logs_ JSON com `correlation_id`; _probes_ de saúde; retenção operacional de 30 dias.], [Novo.], [Inspeção],
-  [RNF-24], [Cadeia de suprimentos: nenhuma vulnerabilidade crítica ou alta sem exceção documentada em imagens e dependências; versões e imagens fixadas.], [Novo.], [Trivy, Dependabot],
+  [RNF-24], [Cadeia de suprimentos: nenhuma vulnerabilidade crítica ou alta sem exceção documentada em imagens e dependências; versões e imagens fixadas. Exceção vigente: a varredura Trivy da imagem do backend é informativa (não bloqueante) até o M6; a configuração da infraestrutura permanece bloqueante.], [Novo.], [Trivy, Dependabot],
   [RNF-25], [Privacidade (LGPD): dados pessoais ausentes dos _logs_; _backups_ externos criptografados.], [Novo.], [Revisão e teste],
   [RNF-26], [Reprodutibilidade: Gradle _wrapper_, `package-lock.json` e etiquetas de imagem versionados.], [Novo.], [Inspeção],
 )
@@ -1337,8 +1336,8 @@ O plano organiza a fase de Implementação do modelo em cascata em marcos vertic
   table.header[*Marco*][*Repositórios*][*Entregas*][*Critério de saída*],
   [M0 Fundação], [Todos], [Repositórios criados; proteções de ramo; _workflows_ de CI e de release; lefthook; Release Please; fixação das versões (Java, Spring Boot, PostgreSQL, Node); esqueleto que sobe no Compose com TLS.], [CI verde nos quatro repositórios; `compose up` com _health checks_ saudáveis.],
   [M1 Contrato 0.1], [`api-contract`], [Autenticação e usuários no OpenAPI; esquema de erros e paginação; publicação dos pacotes; Prism.], [Pacotes Maven e npm publicados; `oasdiff` e Spectral ativos.],
-  [M2 Acesso], [`backend`, `front`], [Migrações base; `auth` completo; usuários; administrador inicial; _layout_, _login_, sessão e tela de usuários; decisão da biblioteca de tabelas.], [CA-10, CA-11, CA-12 e CA-15; login e CRUD de usuários ponta a ponta.],
-  [M3 Cadastros], [Todos], [Cooperandos e clientes (RF-COO, RF-CLI), com `ListPage` e `FormPage` reutilizáveis.], [CRUDs funcionando; RN14 testada.],
+  [M2 Acesso], [`backend`, `front`], [Migrações base; `auth` completo; usuários; administrador inicial; _layout_, _login_, sessão, componente de tabelas e tela de usuários.], [CA-10, CA-11, CA-12 e CA-15; login e CRUD de usuários ponta a ponta.],
+  [M3 Cadastros], [Todos], [Cooperados e clientes (RF-COO, RF-CLI), com `CadastroLista` e `CadastroForm` reutilizáveis.], [CRUDs funcionando; RN14 testada.],
   [M4 Contratos e pagamentos], [Todos], [Contratos, máquina de estados, cronograma, baixa, repasse e estorno (RF-CTR, RF-PAG); detalhe do contrato com ações por papel.], [CA-01 a CA-09; matriz de permissões testada. Marco de maior risco.],
   [M5 Despesas e relatórios], [Todos], [Despesas, extrato, resumo, inadimplência e painel (RF-DSP, RF-REL, RF-WEB-08 e 09).], [Requisitos essenciais e importantes implementados.],
   [M6 Endurecimento e entrega], [Todos], [Teste ponta a ponta completo; k6; Lighthouse CI; backup e restauração (CA-13); documentação; _release_ 1.0.0 nos quatro repositórios.], [Critérios de aceitação cumpridos; RNF revisados verificados.],
@@ -1362,26 +1361,26 @@ Os riscos R1 a R7 da especificação continuam válidos. Acrescentam-se:
 )
 
 // ───────────────────────── 15. Pendências ─────────────────────────
-= Pendências e premissas de design <sec-pendencias>
-As premissas abaixo foram adotadas para permitir o design e devem ser confirmadas na revisão deste documento, assim como foi feito com P1 a P8 na especificação.
+= Pendências, premissas e definições de design <sec-pendencias>
+As definições já confirmadas foram incorporadas à especificação e aos repositórios (Δ01 a Δ12). A tabela mantém o registro das decisões confirmadas e das definições ainda em aberto (PD14).
 
-#quadro([Pendências e premissas.], (auto, 1fr, 1fr),
-  table.header[*ID*][*Pendência ou premissa*][*Adotado até a confirmação*],
-  [`PD01`], [Nome da organização no GitHub (escopo dos pacotes e das imagens).], [Placeholder `ORG`.],
+#quadro([Pendências, premissas e definições de design.], (auto, 1fr, 1fr),
+  table.header[*ID*][*Item*][*Valor ou situação adotada*],
+  [`PD01`], [Nome da organização no GitHub (escopo dos pacotes e das imagens).], [Definido: `gcc188-cooperativa`.],
   [`PD02`], [Aceitar _token_ pessoal para ler pacotes no GitHub Packages ou publicar em registros públicos (Maven Central e npmjs).], [GitHub Packages.],
   [`PD03`], [Pacote base Java e `groupId`.], [`br.ufla.cooperativa` e `br.ufla.gcc188`.],
   [`PD04`], [Política de senha: tamanho mínimo (12 ou 15) e bloqueio (5 falhas, 15 min).], [12 caracteres; bloqueio como descrito.],
-  [`PD05`], [Troca obrigatória de senha no primeiro acesso e após redefinição pelo administrador.], [Obrigatória.],
-  [`PD06`], [Biblioteca de tabelas compatível com Mantine 9.], [A decidir no M2.],
+  [`PD05`], [Troca obrigatória de senha no primeiro acesso e após redefinição pelo administrador.], [Adotada (CA-15).],
+  [`PD06`], [Biblioteca de tabelas compatível com Mantine 9.], [Definida: componente próprio `shared/ui/tabela.tsx`; `mantine-datatable` não adotado.],
   [`PD07`], [_Hotfix_ entra por `develop` e é promovido, em vez de ir direto a `master`, para respeitar "somente `develop` para `master`".], [Por `develop`.],
   [`PD08`], [Um revisor obrigatório por PR, com equipe de duas pessoas.], [Um revisor que não seja o autor; enquanto houver um único autor humano com escrita, 0 revisores aprovadores (exceção registrada no CONTRIBUTING da organização).],
   [`PD09`], [Local dos testes ponta a ponta.], [`gcc188-infra/e2e`.],
   [`PD10`], [Recuperação de senha por e-mail (SMTP, Mailpit em desenvolvimento) após a 1.0.], [Fora da v1.],
-  [`PD11`], [Versão _major_ do PostgreSQL.], [A mais recente estável, fixada no M0.],
-  [`PD12`], [Spring Boot 4.1 ou 4.2 (prevista para novembro de 2026).], [A estável vigente no M0.],
+  [`PD11`], [Versão _major_ do PostgreSQL.], [Definida: PostgreSQL 18 (`POSTGRES_MAJOR=18` em `versions.env`; imagem `postgres:18-alpine` nos testes e no CI).],
+  [`PD12`], [Versão do Spring Boot (4.1 ou 4.2 prevista para novembro de 2026).], [Definida: Spring Boot 4.2.0.],
   [`PD13`], [Hospedagem e domínio da demonstração, se houver.], [Somente local.],
   [`PD14`], [_Collation_ ICU para ordenação em português.], [Padrão da imagem, a verificar.],
-  [`PD15`], [D38 a D42 (nomes JSON em `snake_case`, dinheiro como número, `HALF_UP`, eventos de domínio, Caddy), propostas do projetista.], [Adotadas.],
+  [`PD15`], [D38 a D42 (nomes JSON em `snake_case`, dinheiro como número, `HALF_UP`, eventos de domínio, Caddy).], [Aprovadas e incorporadas ao Design e à especificação.],
 )
 
 *Gestão de mudanças.* Vale o fluxo da especificação: solicitação registrada, análise de impacto (agora incluindo contrato, backend, front e infraestrutura), aprovação e atualização por PR em ramo `docs/*`.
@@ -1394,12 +1393,12 @@ As premissas abaixo foram adotadas para permitir o design e devem ser confirmada
   [`RC01`], [Notação: TS/React usa PascalCase para componentes e tipos, camelCase para funções e variáveis e kebab-case para arquivos; Java usa PascalCase para classes e camelCase para métodos; SQL usa `snake_case`.], [Revisão de PR + ESLint.],
   [`RC02`], [Documentação e comentários: toda função exportada em TS tem JSDoc com `@param` e `@returns`; todo método público Java tem Javadoc; comentários só explicam regra de negócio não óbvia.], [Revisão de PR.],
   [`RC03`], [Formatação: um formatador por repositório, executado antes do _commit_; 2 espaços em TS, 4 em Java; fins de linha LF.], [Hook local + CI.],
-  [`RC04`], [SOLID: uma responsabilidade por classe ou módulo; dependências por abstração (portas em `service`); regras A1 a A6 verificadas por ArchUnit.], [ArquiteturaTest.],
+  [`RC04`], [SOLID: uma responsabilidade por classe ou módulo; dependências por abstração (portas em `service`); regras A1, A2, A3, A5 e A6 verificadas por ArchUnit (A4 não aplicada por associações JPA entre módulos).], [ArquiteturaTest.],
   [`RC05`], [Clean Code: funções curtas, nomes que descrevem a ação, sem `any` em TS, sem parâmetros booleanos, limites de complexidade, de parâmetros e de linhas.], [ESLint.],
   [`RC06`], [Regras de domínio: RN01 a RN14 ficam em `service` ou no domínio, nunca no controlador; operações com 3 ou mais tabelas são atômicas; o estado do contrato só muda pela máquina de estados RN12.], [Testes de integração.],
 )
 
-A verificação A7 destas regras é registrada em PR; onde o ferramental ainda não existe, a regra figura como pendência, não como item concluído.
+A verificação destas regras é registrada em PR; onde o ferramental ainda não existe (por exemplo Lighthouse CI), a regra figura como prevista, não como item concluído.
 
 // ───────────────────────── Referências ─────────────────────────
 #heading(numbering: none)[Referências]

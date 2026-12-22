@@ -21,7 +21,7 @@
   autores: autores-doc,
   local: local-doc,
   ano: ano-doc,
-  fonte: "Times New Roman",
+  fonte: "Liberation Serif",
 )
 
 #set figure.caption(position: top, separator: [ – ])
@@ -1418,7 +1418,7 @@ ISO/IEC/IEEE. *ISO/IEC/IEEE 42010:2022*: software, systems and enterprise – ar
 
 NIST. *Digital identity guidelines*: authentication and authenticator management (SP 800-63B-4). Gaithersburg: National Institute of Standards and Technology, 2025. Disponível em: https://pages.nist.gov/800-63-4/. Acesso em: 5 nov. 2026.
 
-NOTTINGHAM, Mark; WILDE, Erik; DALAL, Sanjay. *RFC 9457*: problem details for HTTP APIs. [S. l.]: Internet Engineering Task Force, 2023. Disponível em: https://www.rfc-editor.org/rfc/rfc9457. Acesso em: 5 nov. 2026.
+NOTTINGHAM, Mark; WILDE, Erik; DALAL, Sanjay. *RFC 9457*: problem details for HTTP APIs. [S. l.]: Internet Engineering Task Force, 2023. Disponível em: https://www.rfc-editor.org/info/rfc9457/. Acesso em: 5 nov. 2026.
 
 NYGARD, Michael. *Documenting architecture decisions*. [S. l.]: Cognitect, 2011. Disponível em: https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions. Acesso em: 5 nov. 2026.
 
@@ -1426,7 +1426,7 @@ OPENAPI INITIATIVE. *OpenAPI Specification v3.1.1*. [S. l.]: Linux Foundation, 2
 
 OWASP. *Cheat Sheet Series*: Cross-Site Request Forgery Prevention; JSON Web Token for Java; Password Storage. [S. l.]: OWASP Foundation, [s. d.]. Disponível em: https://cheatsheetseries.owasp.org/. Acesso em: 5 nov. 2026.
 
-OWASP. *Application Security Verification Standard (ASVS)*. Versão 5.0. [S. l.]: OWASP Foundation, 2025. Disponível em: https://owasp.org/www-project-application-security-verification-standard/. Acesso em: 5 nov. 2026.
+OWASP. *Application Security Verification Standard (ASVS)*. Versão 5.0. [S. l.]: OWASP Foundation, 2025. Disponível em: https://asvs.owasp.org/. Acesso em: 5 nov. 2026.
 
 PRESTON-WERNER, Tom. *Semantic Versioning 2.0.0*. [S. l.]: [s. n.], 2013. Disponível em: https://semver.org/. Acesso em: 5 nov. 2026.
 

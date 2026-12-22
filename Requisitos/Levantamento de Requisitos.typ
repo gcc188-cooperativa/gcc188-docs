@@ -13,7 +13,7 @@
 #let ano-doc = 2026
 
 // ───────────────────────── Formatação ABNT (NBR 10719, 14724, 6024, 6027, 6028) ─────────────────────────
-// O modelo `relatorio` aplica: A4; margens 3/2/3/2 cm; Times New Roman 12; entrelinhas 1,5;
+// O modelo `relatorio` aplica: A4; margens 3/2/3/2 cm; Liberation Serif 12; entrelinhas 1,5;
 // recuo de 1,25 cm; títulos numerados (primários em caixa-alta e negrito).
 #show: relatorio.with(
   titulo: titulo-doc,
@@ -23,7 +23,7 @@
   autores: autores-doc,
   local: local-doc,
   ano: ano-doc,
-  fonte: "Times New Roman",
+  fonte: "Liberation Serif",
 )
 
 // Ajustes complementares de ilustrações e tabelas (NBR 14724 e IBGE)
@@ -1259,7 +1259,7 @@ ISO/IEC. *ISO/IEC 25010:2011*: systems and software engineering – systems and 
 
 ISO/IEC/IEEE. *ISO/IEC/IEEE 29148:2018*: systems and software engineering – life cycle processes – requirements engineering. Geneva: ISO, 2018.
 
-NOTTINGHAM, Mark; WILDE, Erik; DALAL, Sanjay. *RFC 9457*: problem details for HTTP APIs. [S. l.]: Internet Engineering Task Force, 2023. Disponível em: https://www.rfc-editor.org/rfc/rfc9457. Acesso em: 31 out. 2026.
+NOTTINGHAM, Mark; WILDE, Erik; DALAL, Sanjay. *RFC 9457*: problem details for HTTP APIs. [S. l.]: Internet Engineering Task Force, 2023. Disponível em: https://www.rfc-editor.org/info/rfc9457/. Acesso em: 31 out. 2026.
 
 PRESSMAN, Roger S.; MAXIM, Bruce R. *Engenharia de software*: uma abordagem profissional. 8. ed. Porto Alegre: AMGH, 2016.
 

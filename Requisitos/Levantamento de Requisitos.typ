@@ -13,7 +13,7 @@
 #let ano-doc = 2026
 
 // ───────────────────────── Formatação ABNT (NBR 10719, 14724, 6024, 6027, 6028) ─────────────────────────
-// O modelo `relatorio` aplica: A4; margens 3/2/3/2 cm; Times New Roman 12; entrelinhas 1,5;
+// O modelo `relatorio` aplica: A4; margens 3/2/3/2 cm; Liberation Serif 12; entrelinhas 1,5;
 // recuo de 1,25 cm; títulos numerados (primários em caixa-alta e negrito).
 #show: relatorio.with(
   titulo: titulo-doc,
@@ -23,7 +23,7 @@
   autores: autores-doc,
   local: local-doc,
   ano: ano-doc,
-  fonte: "Times New Roman",
+  fonte: "Liberation Serif",
 )
 
 // Ajustes complementares de ilustrações e tabelas (NBR 14724 e IBGE)

@@ -21,7 +21,7 @@
   autores: autores-doc,
   local: local-doc,
   ano: ano-doc,
-  fonte: "Times New Roman",
+  fonte: "Liberation Serif",
 )
 
 #set figure.caption(position: top, separator: [ – ])

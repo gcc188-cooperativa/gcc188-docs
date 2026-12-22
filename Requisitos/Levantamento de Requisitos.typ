@@ -1259,7 +1259,7 @@ ISO/IEC. *ISO/IEC 25010:2011*: systems and software engineering – systems and 
 
 ISO/IEC/IEEE. *ISO/IEC/IEEE 29148:2018*: systems and software engineering – life cycle processes – requirements engineering. Geneva: ISO, 2018.
 
-NOTTINGHAM, Mark; WILDE, Erik; DALAL, Sanjay. *RFC 9457*: problem details for HTTP APIs. [S. l.]: Internet Engineering Task Force, 2023. Disponível em: https://www.rfc-editor.org/rfc/rfc9457. Acesso em: 31 out. 2026.
+NOTTINGHAM, Mark; WILDE, Erik; DALAL, Sanjay. *RFC 9457*: problem details for HTTP APIs. [S. l.]: Internet Engineering Task Force, 2023. Disponível em: https://www.rfc-editor.org/info/rfc9457/. Acesso em: 31 out. 2026.
 
 PRESSMAN, Roger S.; MAXIM, Bruce R. *Engenharia de software*: uma abordagem profissional. 8. ed. Porto Alegre: AMGH, 2016.
 

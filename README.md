@@ -40,6 +40,8 @@ docker run -d --name pg -e POSTGRES_DB=cooperativa -e POSTGRES_USER=cooperativa 
 SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun
 ```
 
+O perfil `dev` não cria administrador com credencial fixa; defina `APP_BOOTSTRAP_ADMIN_EMAIL` e `APP_BOOTSTRAP_ADMIN_PASSWORD` (mínimo de 12 caracteres) para o administrador inicial ou use `scripts/up.sh dev` do `gcc188-infra`, que gera as credenciais em `secrets/`.
+
 ### Mock da API (sem backend e sem banco)
 
 ```bash
@@ -85,7 +87,7 @@ Cada README de repositório detalha o ciclo de vida local. Padrões de contribui
 
 ## Tecnologias
 
-- **Backend:** Java 25 (LTS), Spring Boot 4.2 (Spring Framework 7, Jakarta EE 11, Jackson 3), Gradle 9.1 (Kotlin DSL), Spring Data JPA/Hibernate, Flyway, PostgreSQL 18, Spring Security + Nimbus JOSE (JWT em cookies), Jakarta Bean Validation e Testcontainers 2.
+- **Backend:** Java 25 (LTS), Spring Boot 4.2.X (Spring Framework 7, Jakarta EE 11, Jackson 3), Gradle 9.9.X (Kotlin DSL), Spring Data JPA/Hibernate, Flyway, PostgreSQL 18, Spring Security + Nimbus JOSE (JWT em cookies), Jakarta Bean Validation e Testcontainers 2.
 - **Frontend:** TypeScript estrito, React 19.2, Mantine 9 (incluindo Mantine Form), Vite 7, React Router 7, TanStack Query, `openapi-fetch` com tipos gerados por `openapi-typescript`, MSW, Vitest + Testing Library. Orval, Zod e React Hook Form constam como dívida técnica postergada (B4).
 - **Infraestrutura e ferramentas:** Docker Engine ou Podman + Compose 2.24, Caddy 2.10 (proxy reverso e TLS), Playwright, k6, Loki + Alloy + Grafana (opcional), Redocly CLI, Spectral, mock server do Scalar, Release Please (exceto neste repositório) e Typst para os documentos em padrão ABNT.
 

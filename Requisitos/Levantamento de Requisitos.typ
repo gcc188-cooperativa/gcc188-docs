@@ -602,7 +602,7 @@ Cada módulo é seguido de um quadro de detalhamento que indica, para cada caso 
         rn("RN07", [O repasse só é permitido sobre pagamento PAGO. Ao repassar, o valor transferido é o `valor_liquido` registrado.]),
         rn("RN08", [Toda despesa tem `origem`: COOPERATIVA (sem Cooperado e sem Contrato) ou COOPERADO (Cooperado obrigatório; Contrato opcional, e, se informado, deve pertencer ao Cooperado). Valor > 0; categoria pertence a um conjunto fixo (combustível, pedágio, manutenção, administrativa, tributos, outros).]),
         rn("RN09", [Despesas de Cooperado são informativas: não reduzem o valor repassado.]),
-        rn("RN10", [Escopo de dados: o motorista acessa apenas seus contratos, pagamentos e despesas; o cliente acessa apenas seus contratos e pagamentos (leitura); o motorista também consulta os dados de identificação dos Clientes para elaborar contratos; administrador e financeiro acessam todos os dados conforme @sec-perm. Recurso fora do escopo responde 404.]),
+        rn("RN10", [Escopo de dados: o motorista acessa apenas seus contratos, pagamentos e despesas; o cliente acessa apenas seus contratos e pagamentos (leitura); o motorista também consulta os dados de identificação dos Clientes (id, nome e documento) para elaborar contratos; administrador e financeiro acessam todos os dados conforme @sec-perm. Recurso fora do escopo responde 404.]),
         rn("RN11", [Não há exclusão física de registros referenciados. Usuários, Cooperados e Clientes são inativados; contratos só são excluídos em RASCUNHO; pagamentos nunca são excluídos.]),
         rn("RN12", [Ciclo do contrato: RASCUNHO → PENDENTE_APROVACAO → ATIVO → ENCERRADO; CANCELADO a partir de qualquer estado não final. Reprovar devolve a RASCUNHO com `motivo_reprovacao`. Somente RASCUNHO é editável. Somente o administrador aprova, reprova, encerra ou cancela. Quem elabora o contrato não aprova o próprio.]),
         rn("RN13", [Cooperado ou Cliente inativo não pode ser vinculado a novo contrato.]),
@@ -646,7 +646,7 @@ Prioridade: *E* = essencial, *I* = importante, *D* = desejável (escala em três
   rf("RF-COO-03", [Atualizar dados do Cooperado.], "E", "ADM", "—"),
   rf("RF-COO-04", [Inativar ou reativar Cooperado, bloqueando novos contratos quando inativo.], "E", "ADM", "RN11, RN13"),
   rf("RF-CLI-01", [Cadastrar Cliente (nome, CPF/CNPJ, telefone, e-mail) junto com seu usuário CLIENTE, em uma única transação.], "E", "ADM", "RN14"),
-  rf("RF-CLI-02", [Listar Clientes por nome, documento e situação (ADM, FIN, MOT; ao motorista, apenas identificação) e consultar Cliente por identificador (o cliente, apenas o próprio).], "E", "ADM, FIN, MOT, CLI", "RN10"),
+  rf("RF-CLI-02", [Listar Clientes por nome, documento e situação (ADM, FIN, MOT; ao motorista, apenas id, nome e documento) e consultar Cliente por identificador (o cliente, apenas o próprio).], "E", "ADM, FIN, MOT, CLI", "RN10"),
   rf("RF-CLI-03", [Atualizar dados do Cliente.], "E", "ADM", "—"),
   rf("RF-CLI-04", [Inativar ou reativar Cliente, bloqueando novos contratos quando inativo.], "E", "ADM", "RN11, RN13"),
 )

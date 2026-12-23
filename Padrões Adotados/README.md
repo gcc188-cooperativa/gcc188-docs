@@ -10,7 +10,7 @@ Itens #5 e #16 da lista de tarefas da disciplina:
 |---|---|
 | Organização e nomenclatura: `RF-<módulo>-NN`, `RNF-NN`, `RN-NN`, `CA-NN`; todo requisito iniciado por verbo no infinitivo; prioridade E/I/D; atores e rastreabilidade às regras de negócio (norma ISO/IEC/IEEE 29148) | *Levantamento de Requisitos*, caps. 1, 3, 5–8 e 11 |
 | Regras de negócio RN01–RN15 citadas por cada requisito funcional | *Levantamento de Requisitos*, cap. 5 |
-| Critérios de aceitação objetivos (dado–quando–então, CA-01–CA-15) | *Levantamento de Requisitos*, cap. 12; CA-11 a CA-15 detalhados no *Design*, cap. 13.2 |
+| Critérios de aceitação objetivos (dado–quando–então, CA-01–CA-15) | *Levantamento de Requisitos*, cap. 12 (fonte de verdade, incluindo CA-11 a CA-15) |
 | Rastreabilidade decisão ↔ requisito ↔ qualidade (registro D## / Q##) | *Levantamento de Requisitos*, cap. 3; *Design*, cap. 2.3 |
 
 ## Engenharia e código

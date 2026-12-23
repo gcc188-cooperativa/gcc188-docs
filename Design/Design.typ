@@ -249,7 +249,7 @@ O quadro resume as decisões; as justificativas detalhadas estão nos capítulos
   [`D05`], [Q5], [O contrato é a fonte de compatibilidade; backend e front declaram a versão que implementam (@sec-compat).], [_Release train_ pelo repositório de infraestrutura.],
   [`D06`], [Q7], [Contrato escrito antes do código (_contract-first_) em OpenAPI.], [Gerar o contrato a partir do código (springdoc).],
   [`D07`], [Q8, Q9], [Pacotes publicados: Maven (DTOs e interfaces geradas, consumidos pelo backend) e npm (documento OpenAPI e tipos, consumidos pelo front).], [_Git submodule_; _download_ por tag no _build_.],
-  [`D08`], [Q10], [Spectral, oasdiff, Prism e Schemathesis; versionamento semântico estrito a partir da 1.0.0.], [Sem verificação automática de compatibilidade.],
+  [`D08`], [Q10], [Spectral, oasdiff, mock server do Scalar e Schemathesis; versionamento semântico estrito a partir da 1.0.0.], [Sem verificação automática de compatibilidade.],
   [`D09`], [Q11], [Java 25 (LTS) e Spring Boot 4.2 (linha estável adotada, PD12).], [Java 21; Spring Boot 3.5 (fim do suporte aberto em 30 jun. 2026).],
   [`D10`], [Q12], [Pacotes por módulo, com camadas dentro de cada módulo.], [Camadas globais.],
   [`D11`], [Q13], [Spring Data Specifications para filtros; JPQL ou SQL nativo para relatórios.], [Querydsl.],
@@ -266,7 +266,7 @@ O quadro resume as decisões; as justificativas detalhadas estão nos capítulos
   [`D22`], [Q26], [Recuperação de senha por e-mail fora do escopo; o administrador redefine a senha (@sec-smtp).], [SMTP na v1.],
   [`D23`], [Q27], [React, TypeScript e Vite.], [PHP, Angular, Vue, react-admin.],
   [`D24`], [Q28], [Mantine 9 (incluindo `@mantine/form`) e TanStack Query; Orval, Zod e React Hook Form postergados (B4).], [MUI; shadcn/ui.],
-  [`D25`], [Q29], [MSW (front) e Prism (contrato) para prototipar sem backend.], [Dados fixos no código.],
+  [`D25`], [Q29], [MSW (front) e mock server do Scalar (contrato) para prototipar sem backend.], [Dados fixos no código.],
   [`D26`], [Q30, Q39], [Vitest, Testing Library, MSW e `vitest-axe` no front; Playwright no sistema integrado; Lighthouse CI previsto para o marco M6.], [Somente testes manuais.],
   [`D27`], [Q31], [Somente Docker Compose agora, com configuração pronta para nuvem (@sec-nuvem).], [Implantação em nuvem na v1.],
   [`D28`], [Q32], [Mesma origem: `/` para o front e `/api` para o backend.], [Subdomínios com CORS.],
@@ -657,7 +657,7 @@ gcc188-api-contract/
 │       ├── schemas/           # DTOs e enumerações
 │       ├── parameters/        # page, size, sort e filtros comuns
 │       ├── responses/         # 400, 401, 403, 404, 409 e 422 (application/problem+json)
-│       └── examples/          # exemplos usados pelo Prism e pelo MSW
+│       └── examples/          # exemplos usados pelo mock server do Scalar e pelo MSW
 ├── java/                      # projeto Gradle: gera e publica DTOs e interfaces
 ├── ts/                        # empacota o documento e gera tipos TypeScript
 ├── .spectral.yaml             # regras de estilo do contrato
@@ -679,7 +679,7 @@ O contrato mantém as convenções da seção 10.1 da especificação (base `/ap
   [Erros], [`application/problem+json` conforme a RFC 9457 (NOTTINGHAM; WILDE; DALAL, 2023), com extensões `campos_invalidos` (lista de `campo` e `mensagem`), `codigo_regra` (por exemplo `RN06`) e `correlation_id`.],
   [Segurança], [Esquema `cookieAuth` (_cookie_ `ACCESS_TOKEN`). Requisições de escrita exigem o cabeçalho `X-XSRF-TOKEN` (@sec-auth). `POST /auth/login` e `POST /auth/refresh` são públicos.],
   [Concorrência (D13)], [`versao` presente nas leituras de usuário, contrato, pagamento e despesa; obrigatório em `PUT`. Divergência responde 409.],
-  [Exemplos], [Todo recurso e todo erro têm ao menos um exemplo; os exemplos alimentam o Prism e o MSW.],
+  [Exemplos], [Todo recurso e todo erro têm ao menos um exemplo; os exemplos alimentam o mock server do Scalar e o MSW.],
 )
 
 Os recursos novos em relação à seção 10.2 da especificação são: `POST /auth/refresh` (renova o par de _cookies_), `POST /auth/logout` (revoga o _refresh token_), `GET /auth/me` (usuário, papel e vínculo, necessário porque o _token_ não é legível pelo navegador) e `POST /usuarios/{id}/redefinicao-senha` (administrador define senha temporária).
@@ -702,7 +702,7 @@ Essa divisão evita acoplar o contrato à biblioteca de dados do front: o contra
   [oasdiff (`breaking`)], [Compara com a última _tag_ e falha em mudança incompatível, salvo se o PR declara `!` no _commit_ e o aumento _major_ for compatível com a política (@sec-evolucao).],
   [Geração Java], [O projeto `java/` compila com o gerador configurado.],
   [Tipos TypeScript], [O pacote `ts/` passa em `tsc --noEmit`.],
-  [Prism (`mock-smoke`)], [O servidor de _mock_ sobe e as respostas exemplificadas validam contra seus esquemas.],
+  [Mock server do Scalar (`mock-smoke`)], [O servidor de _mock_ sobe e as respostas exemplificadas validam contra seus esquemas.],
   [Prettier e `lint` de YAML], [Formatação uniforme.],
 )
 
@@ -971,6 +971,8 @@ A senha do primeiro administrador não pode estar em uma migração, pois o repo
 - registra em _log_ apenas que o administrador foi criado, sem o e-mail nem a senha;
 - é idempotente: nas inicializações seguintes, não faz nada.
 
+Em desenvolvimento local, o `gcc188-infra` gera `app.bootstrap.admin.email` e `app.bootstrap.admin.password` com `scripts/init-env.sh` e mantém a mesma política: senha mínima de 12 caracteres e troca obrigatória no primeiro acesso, sem credencial fixa nem exceção de ambiente.
+
 == Backup e retenção <sec-backup>
 #quadro([Política de backup e de retenção (D37).], (auto, 1fr),
   table.header[*Item*][*Política*],
@@ -1034,7 +1036,7 @@ Além de `SameSite=Strict`, requisições `POST`, `PUT`, `PATCH` e `DELETE` exig
 #quadro([Política de senhas e de contas (PD04 e PD05).], (auto, 1fr),
   table.header[*Tema*][*Política*],
   [Armazenamento], [_Hash_ `bcrypt` com custo 12 pelo `DelegatingPasswordEncoder`, que grava o prefixo do algoritmo e permite migrar para Argon2 sem perder as senhas existentes (RNF-01).],
-  [Tamanho], [Mínimo de 12 e máximo de 72 bytes (limite do `bcrypt`); sem regras de composição obrigatórias e com bloqueio de senhas comuns. A orientação do NIST (NIST, 2025) privilegia o tamanho em vez da composição e indica 15 caracteres como mínimo para senha usada isoladamente; a equipe pode adotar esse valor (PD04).],
+  [Tamanho], [Mínimo de 12 e máximo de 72 bytes (limite do `bcrypt`); sem regras de composição obrigatórias e com bloqueio de senhas comuns. A orientação do NIST (NIST, 2025) privilegia o tamanho em vez da composição (PD04).],
   [Bloqueio], [Após 5 falhas consecutivas, a conta fica bloqueada por 15 minutos (`falhas_login`, `bloqueado_ate`). A resposta ao _login_ é a mesma para e-mail inexistente, senha errada e conta bloqueada.],
   [Primeiro acesso], [Usuário criado pelo administrador, ou com senha redefinida por ele, recebe `deve_trocar_senha = true`; a API só aceita a troca de senha e o logout até que isso ocorra.],
   [Redefinição], [Pelo administrador, que informa uma senha temporária (`POST /usuarios/{id}/redefinicao-senha`). Não há envio de e-mail (D22).],
@@ -1113,7 +1115,7 @@ Para reduzir o esforço (R7), as telas reutilizam componentes de `shared/ui`:
 == Prototipagem sem backend
 - `npm run dev:mock` sobe o Vite com MSW; as respostas vêm dos exemplos do contrato e de cenários em `src/mocks/` (por exemplo, contrato pendente de aprovação, pagamento em atraso, erro 422). Permite construir e revisar uma tela antes de o backend existir (D25).
 - `npm run dev` usa o proxy do Vite (`/api` para o backend local), reproduzindo a mesma origem da produção. No perfil `dev` sem TLS, o backend define `app.auth.cookie-secure=false`.
-- O Prism, executado a partir do repositório do contrato, serve o mesmo documento como _mock_ HTTP para ferramentas externas e testes manuais.
+- O mock server do Scalar, executado a partir do repositório do contrato, serve o mesmo documento como _mock_ HTTP para ferramentas externas e testes manuais.
 
 == Entrega
 A imagem do front é construída em dois estágios: um estágio Node executa `npm ci` e `npm run build` (o `schema.d.ts` é versionado e o CI o confere contra o pacote do contrato); o estágio final usa Nginx sem privilégios apenas para servir os arquivos, com retorno a `index.html` nas rotas da SPA, cache longo para `/assets/` (nomes com _hash_), sem cache para `index.html` e uma rota `/healthz`. Como o front acessa `/api` na mesma origem, a imagem não precisa de configuração em tempo de execução. O acesso ao pacote npm privado durante o _build_ usa um _secret_ do BuildKit, que não permanece na imagem.
@@ -1249,7 +1251,7 @@ Todos os _workflows_ ficam em `.github/workflows/` e usam GitHub Actions (D32). 
 
 #quadro([Verificações dos repositórios `gcc188-api-contract` e `gcc188-infra`.], (auto, 1fr),
   table.header[*Repositório*][*Verificações*],
-  [`gcc188-api-contract`], [Spectral e Redocly, oasdiff contra a última _tag_, compilação do projeto Java gerado, `tsc` do pacote TypeScript, `mock-smoke` com Prism, Prettier, yamllint e commitlint (@sec-verif-contrato).],
+  [`gcc188-api-contract`], [Spectral e Redocly, oasdiff contra a última _tag_, compilação do projeto Java gerado, `tsc` do pacote TypeScript, `mock-smoke` com o mock server do Scalar, Prettier, yamllint e commitlint (@sec-verif-contrato).],
   [`gcc188-infra`], [`yamllint`, `hadolint`, `shellcheck`, gate de `versions.env`, `docker compose config` nos perfis dev/ci/source/prod, Trivy na configuração, *teste ponta a ponta* (Playwright com o Compose e as versões de `versions.env`: fluxo de login, aprovação de contrato, baixa e repasse, RF-WEB, CA-08 a CA-12 e CA-15) e *teste de backup* (gera dados, executa `backup.sh` e valida com `restore-check.sh`, CA-13). O desempenho (k6) roda no PR de release.],
 )
 
@@ -1297,16 +1299,7 @@ Os testes ponta a ponta ficam no repositório de infraestrutura porque validam o
 Os testes automatizados cobrem cada RN pelo menos uma vez (RNF-11). Testes que dependem de data usam um `Clock` fixo.
 
 == Critérios de aceitação adicionais
-Os cenários CA-01 a CA-10 da especificação são mantidos. O design acrescenta:
-
-#quadro([Cenários de aceitação adicionais.], (auto, 1fr, 1fr, 1fr),
-  table.header[*ID*][*Dado*][*Quando*][*Então*],
-  [CA-11], [Usuário autenticado com _cookies_ válidos.], [Envia `POST` sem o cabeçalho `X-XSRF-TOKEN`.], [`403`; nenhum dado é alterado (@sec-auth).],
-  [CA-12], [_Refresh token_ já utilizado em uma renovação.], [O mesmo valor é apresentado de novo.], [`401` e revogação de toda a família do _token_.],
-  [CA-13], [Banco com dados de teste e um backup recente.], [`restore-check` restaura o backup em banco descartável.], [Contagens e somas dos pagamentos conferem com a origem (@sec-backup).],
-  [CA-14], [Banco vazio, e banco no esquema da última _tag_.], [As migrações são aplicadas.], [Concluem sem erro e o Hibernate valida o esquema (@sec-flyway).],
-  [CA-15], [Usuário criado pelo administrador com `deve_trocar_senha`.], [Tenta listar contratos antes de trocar a senha.], [`403` com `codigo_regra` indicando a troca; após a troca, o acesso é liberado (@sec-auth).],
-)
+Os cenários CA-01 a CA-15, incluindo CA-11 a CA-15, estão definidos no *Levantamento de Requisitos*, cap. 12, e são a única fonte de verdade; o design não os duplica.
 
 == Requisitos não funcionais revisados e novos <sec-rnf-revisados>
 Os valores abaixo substituem os originais onde indicado (D36). As metas de desempenho foram calibradas para o porte real do sistema, uma cooperativa com milhares de registros, e para um ambiente de referência modesto.
@@ -1335,7 +1328,7 @@ O plano organiza a fase de Implementação do modelo em cascata em marcos vertic
 #quadro([Marcos de implementação.], (auto, auto, 1fr, 1fr),
   table.header[*Marco*][*Repositórios*][*Entregas*][*Critério de saída*],
   [M0 Fundação], [Todos], [Repositórios criados; proteções de ramo; _workflows_ de CI e de release; lefthook; Release Please; fixação das versões (Java, Spring Boot, PostgreSQL, Node); esqueleto que sobe no Compose com TLS.], [CI verde nos quatro repositórios; `compose up` com _health checks_ saudáveis.],
-  [M1 Contrato 0.1], [`api-contract`], [Autenticação e usuários no OpenAPI; esquema de erros e paginação; publicação dos pacotes; Prism.], [Pacotes Maven e npm publicados; `oasdiff` e Spectral ativos.],
+  [M1 Contrato 0.1], [`api-contract`], [Autenticação e usuários no OpenAPI; esquema de erros e paginação; publicação dos pacotes; mock server do Scalar.], [Pacotes Maven e npm publicados; `oasdiff` e Spectral ativos.],
   [M2 Acesso], [`backend`, `front`], [Migrações base; `auth` completo; usuários; administrador inicial; _layout_, _login_, sessão, componente de tabelas e tela de usuários.], [CA-10, CA-11, CA-12 e CA-15; login e CRUD de usuários ponta a ponta.],
   [M3 Cadastros], [Todos], [Cooperados e clientes (RF-COO, RF-CLI), com `CadastroLista` e `CadastroForm` reutilizáveis.], [CRUDs funcionando; RN14 testada.],
   [M4 Contratos e pagamentos], [Todos], [Contratos, máquina de estados, cronograma, baixa, repasse e estorno (RF-CTR, RF-PAG); detalhe do contrato com ações por papel.], [CA-01 a CA-09; matriz de permissões testada. Marco de maior risco.],

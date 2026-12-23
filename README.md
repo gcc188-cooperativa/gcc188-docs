@@ -24,7 +24,8 @@ Requisitos: Docker com Compose ≥ 2.24 ou Podman com o provider Compose em `~/.
 git clone https://github.com/gcc188-cooperativa/gcc188-infra.git
 cd gcc188-infra
 scripts/up.sh dev
-# Acesse https://localhost:8443 — admin@teste.com / admin (credencial local de desenvolvimento)
+# Acesse https://localhost:8443 — administrador inicial em secrets/app.bootstrap.admin.email
+# senha inicial em secrets/app.bootstrap.admin.password (troca obrigatória no primeiro acesso)
 ```
 
 Para encerrar: `scripts/down.sh dev` (preserva os dados) ou `scripts/reset-dev.sh` (destrutivo). O caminho padrão usa as imagens públicas do GHCR fixadas em `versions.env` e não exige token. Para construir backend e front dos fontes, use `scripts/up.sh dev --source` com um token pessoal com `read:packages`. Operação e produção: [runbook do gcc188-infra](https://github.com/gcc188-cooperativa/gcc188-infra/blob/master/docs/runbook.md).
@@ -43,7 +44,7 @@ SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun
 
 ```bash
 git clone https://github.com/gcc188-cooperativa/gcc188-api-contract.git && cd gcc188-api-contract
-npm ci && npm run mock   # Prism em http://127.0.0.1:4010
+npm ci && npm run mock   # mock server do Scalar em http://127.0.0.1:4010
 ```
 
 ## Repositórios da organização
@@ -74,7 +75,7 @@ A cooperativa intermedeia o fluxo financeiro entre Clientes e Cooperados: recebe
 
 | Repositório | Preparo | Verificações | Execução |
 | --- | --- | --- | --- |
-| `gcc188-api-contract` | `npm ci` | `npm run lint`, `npm run mock:smoke`; geradores em `java/` e `ts/` | `npm run mock` (Prism) |
+| `gcc188-api-contract` | `npm ci` | `npm run lint`, `npm run mock:smoke`; geradores em `java/` e `ts/` | `npm run mock` (mock server do Scalar) |
 | `gcc188-backend` | `npm ci` (ganchos) e token `read:packages` | `./gradlew test` e `./gradlew build` (Testcontainers exige Docker/Podman) | `SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun` |
 | `gcc188-front` | `export NODE_AUTH_TOKEN=$(gh auth token)` e `npm ci` | `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build` | `npm run dev` (proxy de `/api`) ou `npm run dev:mock` (MSW) |
 | `gcc188-infra` | `npm ci` (ganchos) | ganchos `yamllint`, `shellcheck`, `hadolint` e `docker compose config` | `scripts/up.sh dev` |
@@ -86,7 +87,7 @@ Cada README de repositório detalha o ciclo de vida local. Padrões de contribui
 
 - **Backend:** Java 25 (LTS), Spring Boot 4.2 (Spring Framework 7, Jakarta EE 11, Jackson 3), Gradle 9.1 (Kotlin DSL), Spring Data JPA/Hibernate, Flyway, PostgreSQL 18, Spring Security + Nimbus JOSE (JWT em cookies), Jakarta Bean Validation e Testcontainers 2.
 - **Frontend:** TypeScript estrito, React 19.2, Mantine 9 (incluindo Mantine Form), Vite 7, React Router 7, TanStack Query, `openapi-fetch` com tipos gerados por `openapi-typescript`, MSW, Vitest + Testing Library. Orval, Zod e React Hook Form constam como dívida técnica postergada (B4).
-- **Infraestrutura e ferramentas:** Docker Engine ou Podman + Compose 2.24, Caddy 2.10 (proxy reverso e TLS), Playwright, k6, Loki + Alloy + Grafana (opcional), Redocly CLI, Spectral, Prism, Release Please (exceto neste repositório) e Typst para os documentos em padrão ABNT.
+- **Infraestrutura e ferramentas:** Docker Engine ou Podman + Compose 2.24, Caddy 2.10 (proxy reverso e TLS), Playwright, k6, Loki + Alloy + Grafana (opcional), Redocly CLI, Spectral, mock server do Scalar, Release Please (exceto neste repositório) e Typst para os documentos em padrão ABNT.
 
 ## Documentação em Typst
 

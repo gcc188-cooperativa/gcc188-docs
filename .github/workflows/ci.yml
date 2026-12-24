@@ -21,7 +21,7 @@ jobs:
     name: typst
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: typst-community/setup-typst@v4
         with:
           typst-version: 0.15.1
@@ -40,7 +40,7 @@ jobs:
     name: links
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # --extensions inclui .typ: o padrão do lychee cobre apenas Markdown/HTML.
       # Se um domínio externo se mostrar instável, exclua-o aqui com justificativa
       # em vez de desativar o job.

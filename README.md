@@ -37,10 +37,16 @@ git clone https://github.com/gcc188-cooperativa/gcc188-backend.git && cd gcc188-
 export GITHUB_ACTOR="<seu-usuario>" GITHUB_TOKEN="<token com read:packages>"
 docker run -d --name pg -e POSTGRES_DB=cooperativa -e POSTGRES_USER=cooperativa \
   -e POSTGRES_PASSWORD=cooperativa -p 5432:5432 postgres:18
+export DB_URL="jdbc:postgresql://localhost:5432/cooperativa"
+export DB_USER="cooperativa"
+export DB_PASSWORD="cooperativa"
+export APP_AUTH_JWT_SECRET="$(openssl rand -base64 48)"
+export APP_BOOTSTRAP_ADMIN_EMAIL="<e-mail do administrador>"
+export APP_BOOTSTRAP_ADMIN_PASSWORD="<senha com 12 ou mais caracteres>"
 SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun
 ```
 
-O perfil `dev` não cria administrador com credencial fixa; defina `APP_BOOTSTRAP_ADMIN_EMAIL` e `APP_BOOTSTRAP_ADMIN_PASSWORD` (mínimo de 12 caracteres) para o administrador inicial ou use `scripts/up.sh dev` do `gcc188-infra`, que gera as credenciais em `secrets/`.
+O perfil `dev` exige `DB_URL`, `DB_USER`, `DB_PASSWORD` e `APP_AUTH_JWT_SECRET` (≥ 32 bytes) por ambiente e não cria administrador com credencial fixa; defina `APP_BOOTSTRAP_ADMIN_EMAIL` e `APP_BOOTSTRAP_ADMIN_PASSWORD` (mínimo de 12 caracteres) para o administrador inicial ou use `scripts/up.sh dev` do `gcc188-infra`, que gera as credenciais em `secrets/`.
 
 ### Mock da API (sem backend e sem banco)
 
@@ -78,7 +84,7 @@ A cooperativa intermedeia o fluxo financeiro entre Clientes e Cooperados: recebe
 | Repositório | Preparo | Verificações | Execução |
 | --- | --- | --- | --- |
 | `gcc188-api-contract` | `npm ci` | `npm run lint`, `npm run mock:smoke`; geradores em `java/` e `ts/` | `npm run mock` (mock server do Scalar) |
-| `gcc188-backend` | `npm ci` (ganchos) e token `read:packages` | `./gradlew test` e `./gradlew build` (Testcontainers exige Docker/Podman) | `SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun` |
+| `gcc188-backend` | `npm ci` (ganchos) e token `read:packages` | `./gradlew test` e `./gradlew build` (Testcontainers exige Docker/Podman) | `SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun` (com as variáveis de ambiente da seção acima) |
 | `gcc188-front` | `export NODE_AUTH_TOKEN=$(gh auth token)` e `npm ci` | `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build` | `npm run dev` (proxy de `/api`) ou `npm run dev:mock` (MSW) |
 | `gcc188-infra` | `npm ci` (ganchos) | ganchos `yamllint`, `shellcheck`, `hadolint` e `docker compose config` | `scripts/up.sh dev` |
 | `gcc188-docs` | `npm ci` (ganchos) e Typst 0.15.1 | compilação dos PDFs e `lychee` nos links (jobs `typst` e `links`) | — |

@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: typst-community/setup-typst@v4
+      - uses: typst-community/setup-typst@v5
         with:
           typst-version: 0.15.1
       # A extensão `@local/abntyp-ufla:0.1.0` é versionada em typst/packages para que o

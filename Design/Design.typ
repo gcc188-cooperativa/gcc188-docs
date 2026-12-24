@@ -226,7 +226,7 @@ O sistema em execução é composto por cinco contêineres em um único _host_ D
     node((2,0), [*front*\ Nginx\ (arquivos estáticos)], name: <fe>, width: 2.9cm),
     node((2,2), [*backend*\ Spring Boot\ `/api/v1`], name: <be>, width: 2.9cm),
     node((3,2), [*PostgreSQL*], name: <db>, shape: fletcher.shapes.cylinder, width: 2.3cm),
-    node((3,3), [*backup*\ `pg_dump` agendado], name: <bk>, width: 2.9cm),
+    node((3,3), [*backup*\ restic agendado], name: <bk>, width: 2.9cm),
     node(enclose: (<px>, <fe>, <be>, <db>, <bk>), stroke: 0.7pt + luma(90), inset: 10pt, snap: false, fill: luma(250)),
     edge(<nav>, <px>, "<|-|>", label: [HTTPS], label-side: left),
     edge(<px>, <fe>, "-|>", label: [`/`], label-side: left),
@@ -278,7 +278,7 @@ O quadro resume as decisões; as justificativas detalhadas estão nos capítulos
   [`D34`], [Q38, Q39], [As verificações previstas entram como bloqueio assim que configuradas (@sec-ci); exceções de segurança não bloqueantes estão indicadas na tabela.], [Verificações opcionais.],
   [`D35`], [Q40], [Somente integração contínua; publicação de imagens apenas em _release_.], [Implantação contínua.],
   [`D36`], [Q41], [RNF-10, RNF-11 e RNF-20 revisados (@sec-rnf-revisados).], [Manter as metas originais.],
-  [`D37`], [Q42], [Backups com política de retenção e testes de restauração; retenção de logs (@sec-backup).], [Sem backup.],
+  [`D37`], [Q42], [Backups em repositório restic criptografado com retenção 7/4/6, cópia externa opcional criptografada e testes de restauração; retenção de logs (@sec-backup).], [Sem backup.],
   [`D38`], [—], [JSON com campos em `snake_case`, iguais aos nomes de coluna (CA-02 e CA-09 já usam `taxa_valor`).], [`camelCase`.],
   [`D39`], [—], [Valores monetários no JSON como número decimal com duas casas; o front não faz aritmética monetária.], [Texto decimal.],
   [`D40`], [—], [Arredondamento `HALF_UP` com escala 2 (RN03, RN05); "hoje" calculado no fuso `America/Sao_Paulo` com `Clock` injetado.], [`HALF_EVEN`.],
@@ -976,14 +976,14 @@ Em desenvolvimento local, o `gcc188-infra` gera `app.bootstrap.admin.email` e `a
 == Backup e retenção <sec-backup>
 #quadro([Política de backup e de retenção (D37).], (auto, 1fr),
   table.header[*Item*][*Política*],
-  [Backup lógico], [`pg_dump` no formato customizado, uma vez por dia às 02:00 (fuso `America/Sao_Paulo`), por um contêiner dedicado.],
-  [Retenção dos backups], [7 diários, 4 semanais e 6 mensais, com remoção automática.],
-  [Cópia externa], [Em produção, cópia criptografada para fora do _host_ (armazenamento de objetos ou unidade remota). Local: opcional.],
-  [Teste de restauração], [O _script_ `restore-check` restaura o dump mais recente em um PostgreSQL descartável e confere contagens e a soma dos pagamentos por contrato (RN05). Roda no CI do repositório de infraestrutura e, na operação, semanalmente e antes de cada release.],
+  [Backup lógico], [`pg_dump` no formato customizado, diariamente às 02:00 (`BACKUP_HOUR`, fuso `America/Sao_Paulo`), por um contêiner dedicado com `resticprofile` e `supercronic`; o dump é gravado em snapshot de um repositório restic local (`/backups/repo`) deduplicado e criptografado com `backup.passphrase`.],
+  [Retenção dos backups], [7 diários, 4 semanais e 6 mensais, aplicada automaticamente pelo resticprofile (`prune`); o healthcheck verifica backup bem-sucedido nas últimas 26 h (`/backups/last-success`).],
+  [Cópia externa], [Em produção (obrigatória por LGPD), ativada por `BACKUP_REMOTE`: o restic copia os snapshots já criptografados para um repositório remoto (S3, rclone ou equivalente), com retenção remota de 7 diários, 4 semanais e 6 mensais. Local: opcional.],
+  [Teste de restauração], [O _script_ `restore-check` restaura o snapshot mais recente em um PostgreSQL descartável (`service=restore` em `pg_service.conf`) e executa `invariants.sql`, que falha se houver contrato `ATIVO`/`ENCERRADO` com soma dos brutos das parcelas diferente do `valor_total` (RN05). Roda no CI do repositório de infraestrutura e, na operação, semanalmente e antes de cada release.],
   [Objetivos], [RPO de 24 horas e RTO de 4 horas (RNF-22). Recuperação em ponto no tempo (arquivamento de WAL) fica como evolução para a nuvem.],
   [Logs da aplicação e do proxy], [Retenção operacional alvo de 30 dias, obtida por rotação por tamanho no driver `local` do Docker (`max-size` e `max-file` dimensionados para o volume previsto). No perfil `observability`, a retenção é definida em tempo (720 h) no Loki.],
   [Dados de auditoria], [Ficam no banco (RN11, RN15) e não são expurgados enquanto o sistema estiver em uso.],
-  [Dados pessoais (LGPD)], [Os backups contêm CPF, CNPJ, e-mail e telefone: são criptografados fora do _host_, com acesso restrito. Os _logs_ não contêm dados pessoais (@sec-obs).],
+  [Dados pessoais (LGPD)], [Os backups contêm CPF, CNPJ, e-mail e telefone: o repositório restic e a cópia externa são criptografados nativamente; a passphrase fica fora do _host_ e o acesso é restrito. Os _logs_ não contêm dados pessoais (@sec-obs).],
 )
 
 // ───────────────────────── 7. Autenticação ─────────────────────────
@@ -1132,7 +1132,7 @@ gcc188-infra/
 ├── versions.env            # versões das imagens: backend, front, PostgreSQL, Caddy
 ├── .env.example            # variáveis não secretas; .env real fora do Git
 ├── caddy/                  # Caddyfile (produção) e Caddyfile.dev
-├── backup/                 # imagem e scripts: backup.sh, restore-check.sh
+├── backup/                 # Dockerfile, entrypoint.sh, profiles.yaml, invariants.sql, restore-check.sh
 ├── e2e/                    # testes Playwright do sistema integrado
 ├── observability/          # perfil opcional: Loki, Alloy e Grafana
 ├── scripts/                # init-env.sh, mkcert.sh, up.sh, reset-dev.sh
@@ -1146,7 +1146,7 @@ gcc188-infra/
   [`front`], [`ghcr.io/gcc188-cooperativa/gcc188-front:${FRONT_VERSION}`], [`edge`], [`GET /healthz`. Sem privilégios, sistema de arquivos somente leitura.],
   [`backend`], [`ghcr.io/gcc188-cooperativa/gcc188-backend:${BACKEND_VERSION}`], [`edge`, `internal`], [_Readiness_ em `:8081/actuator/health/readiness` (porta de gerenciamento não publicada). _Secrets_ por arquivos. Só inicia depois de o banco ficar saudável.],
   [`db`], [`postgres:${POSTGRES_MAJOR}`], [`internal`], [`pg_isready`. Volume `pgdata`. Porta não publicada em produção; em desenvolvimento, vinculada a 127.0.0.1.],
-  [`backup`], [Imagem própria mínima com cliente do PostgreSQL e agendador.], [`internal`], [Executa `backup.sh` diariamente; volume `backups`.],
+  [`backup`], [Imagem própria com cliente do PostgreSQL, restic, resticprofile e supercronic (versões fixas no `Dockerfile`).], [`internal`], [Executa backup inicial e agenda diária via resticprofile; volume `backups`; secrets `pg_service.conf` e `backup.passphrase`; variáveis `BACKUP_HOUR` e `BACKUP_REMOTE`.],
 )
 
 A rede `internal` é declarada com `internal: true` (sem saída para fora do _host_), e somente `proxy`, `front` e `backend` participam de `edge`. Endurecimento aplicado a todos os serviços: `restart: unless-stopped`, `cap_drop: [ALL]`, `security_opt: [no-new-privileges:true]`, limites de memória e CPU e _logs_ com rotação.
@@ -1193,19 +1193,19 @@ O estilo `'unsafe-inline'` é necessário apenas para estilos, porque o React ap
     node((2,0), [*Nginx*\ (arquivos estáticos)], name: <web>, width: 2.8cm),
     node((2,1), [*Spring Boot*\ `/api/v1`], name: <api>, width: 2.8cm),
     node((3,1), [*PostgreSQL*], name: <pg>, shape: fletcher.shapes.cylinder, width: 2.2cm),
-    node((3,2), [*backup*\ `pg_dump`], name: <bk>, width: 2.6cm),
+    node((3,2), [*backup*\ restic], name: <bk>, width: 2.6cm),
     node(enclose: (<prox>, <web>, <api>, <pg>, <bk>), stroke: 0.7pt + luma(90), inset: 10pt, snap: false, fill: luma(250)),
     edge(<cli>, <prox>, "<|-|>", label: [HTTPS], label-side: left),
     edge(<prox>, <web>, "-|>", label: [`/`], label-side: left),
     edge(<prox>, <api>, "-|>", label: [`/api/*`], label-side: right),
     edge(<api>, <pg>, "<|-|>", label: [JDBC], label-side: left),
-    edge(<bk>, <pg>, "-|>", label: [dump], label-side: right),
+    edge(<bk>, <pg>, "-|>", label: [snapshot], label-side: right),
   ),
   caption: [Diagrama de implantação: nós de execução, artefatos alocados e protocolos no host Docker (D28, D29).],
 )
 
 == Segredos e configuração <sec-segredos>
-- *Desenvolvimento:* `scripts/init-env.sh` gera `.env` e os arquivos de _secrets_ com valores aleatórios (`openssl rand`); ambos estão no `.gitignore`.
+- *Desenvolvimento:* `scripts/init-env.sh` gera `.env` e os arquivos de _secrets_ com valores aleatórios (`openssl rand`), incluindo `backup.passphrase` e `pg_service.conf` (serviços libpq `backup` e `restore`); ambos estão no `.gitignore`.
 - *Produção:* arquivos de _secrets_ com permissão 0400, montados pelo mecanismo `secrets` do Compose em `/run/secrets/` (D31). O backend os lê por `configtree`.
 - *CI:* GitHub Secrets e Variables; nenhum _secret_ de aplicação é necessário no CI, que usa apenas o `GITHUB_TOKEN`.
 - *Rotação:* a troca da chave do JWT invalida as sessões ativas, o que é aceitável; o procedimento está no _runbook_.
@@ -1252,7 +1252,7 @@ Todos os _workflows_ ficam em `.github/workflows/` e usam GitHub Actions (D32). 
 #quadro([Verificações dos repositórios `gcc188-api-contract` e `gcc188-infra`.], (auto, 1fr),
   table.header[*Repositório*][*Verificações*],
   [`gcc188-api-contract`], [Spectral e Redocly, oasdiff contra a última _tag_, compilação do projeto Java gerado, `tsc` do pacote TypeScript, `mock-smoke` com o mock server do Scalar, Prettier, yamllint e commitlint (@sec-verif-contrato).],
-  [`gcc188-infra`], [`yamllint`, `hadolint`, `shellcheck`, gate de `versions.env`, `docker compose config` nos perfis dev/ci/source/prod, Trivy na configuração, *teste ponta a ponta* (Playwright com o Compose e as versões de `versions.env`: fluxo de login, aprovação de contrato, baixa e repasse, RF-WEB, CA-08 a CA-12 e CA-15) e *teste de backup* (gera dados, executa `backup.sh` e valida com `restore-check.sh`, CA-13). O desempenho (k6) roda no PR de release.],
+  [`gcc188-infra`], [`yamllint`, `hadolint`, `shellcheck`, gate de `versions.env`, `docker compose config` nos perfis dev/ci/source/prod, Trivy na configuração, *teste ponta a ponta* (Playwright com o Compose e as versões de `versions.env`: fluxo de login, aprovação de contrato, baixa e repasse, RF-WEB, CA-08 a CA-12 e CA-15) e *teste de backup* (gera dados, executa `scripts/backup-now.sh` e valida o último snapshot com `restore-check.sh` e `invariants.sql`, CA-13). O desempenho (k6) roda no PR de release.],
 )
 
 Os testes ponta a ponta ficam no repositório de infraestrutura porque validam o conjunto, e é ali que o Compose do sistema completo existe. Eles usam as imagens `edge` mais recentes de `develop` em execuções agendadas (`e2e-edge`) e as versões fixadas em `versions.env` nos PRs. O front é construído do fonte da tag fixada no CI para validar o `Dockerfile`.
@@ -1278,7 +1278,7 @@ Os testes ponta a ponta ficam no repositório de infraestrutura porque validam o
   [Interceptação], [TLS no proxy; HSTS; `Secure` nos _cookies_.], [Proxy],
   [Dependência ou imagem vulnerável], [Dependabot, CodeQL (backend), `npm audit` (front) e Trivy (backend não bloqueante; configuração da infraestrutura bloqueante); revisão em PR.], [CI],
   [Segredo no repositório], [Segredos fora do Git; arquivos 0400; varredura de segredos do GitHub ativada.], [Infra, CI],
-  [Perda de dados], [Backup diário, cópia externa e teste de restauração.], [Infra],
+  [Perda de dados], [Backup diário em repositório restic criptografado, cópia externa criptografada e teste de restauração.], [Infra],
 )
 
 // ───────────────────────── 12. Testes e RNF ─────────────────────────
@@ -1314,10 +1314,10 @@ Os valores abaixo substituem os originais onde indicado (D36). As metas de desem
   [RNF-19], [_Cookies_ `HttpOnly`, `Secure` e `SameSite=Strict`; proteção CSRF; CSP; mesma origem, sem CORS habilitado.], [CORS restrito à origem do front.], [Teste e revisão],
   [RNF-20], [Lighthouse CI em predefinição de computador sobre o _build_ servido: LCP de até 2,5 s, pontuação de desempenho de pelo menos 80 e JavaScript inicial de até 350 kB compactado (previsão para o M6).], [Tela inicial em até 3 s em rede local.], [Lighthouse CI],
   [RNF-18], [Complemento: pontuação de acessibilidade do Lighthouse de pelo menos 90 (prevista para o M6) e nenhuma violação grave do `axe` nas telas cobertas por teste.], [Meta de WCAG 2.1 AA, sem medida.], [`vitest-axe`, Lighthouse CI],
-  [RNF-22], [Disponibilidade e recuperação: RPO de 24 h e RTO de 4 h; _backup_ diário; restauração testada (CA-13).], [Novo.], [`restore-check`],
+  [RNF-22], [Disponibilidade e recuperação: RPO de 24 h e RTO de 4 h; _backup_ diário em repositório restic criptografado; restauração testada (CA-13).], [Novo.], [`restore-check`],
   [RNF-23], [Observabilidade: _logs_ JSON com `correlation_id`; _probes_ de saúde; retenção operacional de 30 dias.], [Novo.], [Inspeção],
   [RNF-24], [Cadeia de suprimentos: nenhuma vulnerabilidade crítica ou alta sem exceção documentada em imagens e dependências; versões e imagens fixadas. Exceção vigente: a varredura Trivy da imagem do backend é informativa (não bloqueante) até o M6; a configuração da infraestrutura permanece bloqueante.], [Novo.], [Trivy, Dependabot],
-  [RNF-25], [Privacidade (LGPD): dados pessoais ausentes dos _logs_; _backups_ externos criptografados.], [Novo.], [Revisão e teste],
+  [RNF-25], [Privacidade (LGPD): dados pessoais ausentes dos _logs_; _backups_ e cópias externas criptografados pelo restic com passphrase fora do _host_.], [Novo.], [Revisão e teste],
   [RNF-26], [Reprodutibilidade: Gradle _wrapper_, `package-lock.json` e etiquetas de imagem versionados.], [Novo.], [Inspeção],
 )
 

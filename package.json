@@ -4,8 +4,8 @@
   "description": "Ferramentas de commit (commitlint e lefthook) do repositório de documentação.",
   "scripts": { "prepare": "lefthook install" },
   "devDependencies": {
-    "@commitlint/cli": "^19.5.0",
-    "@commitlint/config-conventional": "^19.5.0",
-    "lefthook": "^1.8.0"
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "lefthook": "^2.3.3"
   }
 }

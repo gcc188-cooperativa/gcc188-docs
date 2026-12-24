@@ -739,10 +739,10 @@ A interface é uma aplicação de página única que consome exclusivamente a AP
         rnf("RNF-19", [Segurança da interface], [_Cookies_ `HttpOnly`, `Secure` e `SameSite=Strict`; proteção CSRF por _double submit_; CSP; mesma origem, sem CORS habilitado; HTTPS na implantação.], [Teste e revisão]),
         rnf("RNF-20", [Desempenho percebido], [Lighthouse CI em predefinição de computador sobre o _build_ servido: LCP de até 2,5 s, pontuação de desempenho de pelo menos 80 e JavaScript inicial de até 350 kB compactado (previsão para o M6).], [Lighthouse CI]),
         rnf("RNF-21", [Localização], [Textos em português do Brasil; datas no formato dd/mm/aaaa e valores em reais na exibição (a API mantém ISO 8601 e decimais).], [Inspeção]),
-        rnf("RNF-22", [Disponibilidade e recuperação], [RPO de 24 h e RTO de 4 h; _backup_ diário; restauração testada (CA-13).], [`restore-check`]),
+        rnf("RNF-22", [Disponibilidade e recuperação], [RPO de 24 h e RTO de 4 h; _backup_ diário em repositório restic criptografado, com retenção de 7 diários, 4 semanais e 6 mensais; restauração testada (CA-13).], [`restore-check`]),
         rnf("RNF-23", [Observabilidade], [_Logs_ JSON com `correlation_id`; _probes_ de saúde; retenção operacional de 30 dias.], [Inspeção]),
         rnf("RNF-24", [Cadeia de suprimentos], [Nenhuma vulnerabilidade crítica ou alta sem exceção documentada em imagens e dependências; versões e imagens fixadas (exceção vigente registrada no Design: a varredura Trivy da imagem do backend é informativa e não bloqueante até o M6; a configuração da infraestrutura permanece bloqueante).], [Trivy, Dependabot]),
-        rnf("RNF-25", [Privacidade (LGPD)], [Dados pessoais ausentes dos _logs_; _backups_ externos criptografados.], [Revisão e teste]),
+        rnf("RNF-25", [Privacidade (LGPD)], [Dados pessoais ausentes dos _logs_; _backups_ e cópias externas criptografados pelo restic com passphrase fora do _host_.], [Revisão e teste]),
         rnf("RNF-26", [Reprodutibilidade], [Gradle _wrapper_, `package-lock.json` e etiquetas de imagem versionados.], [Inspeção]),
       ).flatten(),
     )
@@ -1203,7 +1203,7 @@ Cenários mínimos, no formato _dado–quando–então_, que servirão de base a
       [CA-10], [Sessão com _token_ de acesso expirado.], [O usuário aciona qualquer tela, a API responde `401`, a interface tenta uma única renovação por `POST /auth/refresh` e ela falha.], [A interface limpa a sessão e redireciona ao _login_ (RF-WEB-01, RF-AUT-04).],
       [CA-11], [Usuário autenticado com _cookies_ válidos.], [Envia `POST` sem o cabeçalho `X-XSRF-TOKEN`.], [`403`; nenhum dado é alterado (RF-AUT-08).],
       [CA-12], [_Refresh token_ já utilizado em uma renovação.], [O mesmo valor é apresentado de novo.], [`401` e revogação de toda a família do _token_ (RF-AUT-04).],
-      [CA-13], [Banco com dados de teste e um backup recente.], [`restore-check` restaura o backup em banco descartável.], [Contagens e somas dos pagamentos conferem com a origem (RNF-22).],
+      [CA-13], [Banco com dados de teste e um backup recente.], [`restore-check` restaura o último snapshot em banco descartável e executa `invariants.sql`.], [A restauração conclui sem erro e a RN05 (soma dos brutos das parcelas igual ao `valor_total` em contratos `ATIVO`/`ENCERRADO`) é satisfeita (RNF-22).],
       [CA-14], [Banco vazio, e banco no esquema da última _tag_.], [As migrações são aplicadas.], [Concluem sem erro e o Hibernate valida o esquema (RNF-05).],
       [CA-15], [Usuário criado pelo administrador com `deve_trocar_senha`.], [Tenta listar contratos antes de trocar a senha.], [`403` com `codigo_regra` indicando a troca; após a troca, o acesso é liberado (RF-AUT-09).],
     )

@@ -742,7 +742,7 @@ A interface é uma aplicação de página única que consome exclusivamente a AP
         rnf("RNF-22", [Disponibilidade e recuperação], [RPO de 24 h e RTO de 4 h; _backup_ diário em repositório restic criptografado, com retenção de 7 diários, 4 semanais e 6 mensais; restauração testada (CA-13).], [`restore-check`]),
         rnf("RNF-23", [Observabilidade], [_Logs_ JSON com `correlation_id`; _probes_ de saúde; retenção operacional de 30 dias.], [Inspeção]),
         rnf("RNF-24", [Cadeia de suprimentos], [Nenhuma vulnerabilidade crítica ou alta sem exceção documentada em imagens e dependências; versões e imagens fixadas (exceção vigente registrada no Design: a varredura Trivy da imagem do backend é informativa e não bloqueante até o M6; a configuração da infraestrutura permanece bloqueante).], [Trivy, Dependabot]),
-        rnf("RNF-25", [Privacidade (LGPD)], [Dados pessoais ausentes dos _logs_; _backups_ e cópias externas criptografados pelo restic com passphrase fora do _host_.], [Revisão e teste]),
+        rnf("RNF-25", [Privacidade (LGPD)], [Dados pessoais ausentes dos _logs_; _backups_ e cópias externas criptografados pelo restic. Em execução, a passphrase fica em um _secret_ no _host_ (`secrets/backup.passphrase`, montado em `/run/secrets/`), com acesso restrito, e nunca é armazenada junto dos repositórios. Uma cópia de recuperação é mantida fora do _host_.], [Revisão e teste]),
         rnf("RNF-26", [Reprodutibilidade], [Gradle _wrapper_, `package-lock.json` e etiquetas de imagem versionados.], [Inspeção]),
       ).flatten(),
     )

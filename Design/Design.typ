@@ -983,7 +983,7 @@ Em desenvolvimento local, o `gcc188-infra` gera `app.bootstrap.admin.email` e `a
   [Objetivos], [RPO de 24 horas e RTO de 4 horas (RNF-22). Recuperação em ponto no tempo (arquivamento de WAL) fica como evolução para a nuvem.],
   [Logs da aplicação e do proxy], [Retenção operacional alvo de 30 dias, obtida por rotação por tamanho no driver `local` do Docker (`max-size` e `max-file` dimensionados para o volume previsto). No perfil `observability`, a retenção é definida em tempo (720 h) no Loki.],
   [Dados de auditoria], [Ficam no banco (RN11, RN15) e não são expurgados enquanto o sistema estiver em uso.],
-  [Dados pessoais (LGPD)], [Os backups contêm CPF, CNPJ, e-mail e telefone: o repositório restic e a cópia externa são criptografados nativamente; a passphrase fica fora do _host_ e o acesso é restrito. Os _logs_ não contêm dados pessoais (@sec-obs).],
+  [Dados pessoais (LGPD)], [Os backups contêm CPF, CNPJ, e-mail e telefone: o repositório restic e a cópia externa são criptografados nativamente. Em execução, a passphrase fica em um _secret_ no _host_ (`secrets/backup.passphrase`, montado em `/run/secrets/`), com acesso restrito, e nunca é armazenada junto dos repositórios; uma cópia de recuperação é mantida fora do _host_, em local de acesso restrito. Sem a passphrase, nenhum snapshot pode ser aberto. Os _logs_ não contêm dados pessoais (@sec-obs).],
 )
 
 // ───────────────────────── 7. Autenticação ─────────────────────────
@@ -1206,7 +1206,8 @@ O estilo `'unsafe-inline'` é necessário apenas para estilos, porque o React ap
 
 == Segredos e configuração <sec-segredos>
 - *Desenvolvimento:* `scripts/init-env.sh` gera `.env` e os arquivos de _secrets_ com valores aleatórios (`openssl rand`), incluindo `backup.passphrase` e `pg_service.conf` (serviços libpq `backup` e `restore`); ambos estão no `.gitignore`.
-- *Produção:* arquivos de _secrets_ com permissão 0400, montados pelo mecanismo `secrets` do Compose em `/run/secrets/` (D31). O backend os lê por `configtree`.
+- *Produção:* arquivos em `secrets/` (diretório `0700`, dono do _host_; arquivos `0444` para o contêiner conseguir lê-los), montados pelo mecanismo `secrets` do Compose em `/run/secrets/` (D31). O backend os lê por `configtree`.
+- *Passphrase do backup:* em execução fica no _host_, em `secrets/backup.passphrase`, montada em `/run/secrets/backup.passphrase`; não é armazenada dentro do repositório local nem da cópia externa. Uma cópia de recuperação é mantida fora do _host_, em local de acesso restrito; sem a passphrase, nenhum snapshot pode ser aberto. O acesso no _host_ é limitado pelo diretório `secrets/` (`0700`).
 - *CI:* GitHub Secrets e Variables; nenhum _secret_ de aplicação é necessário no CI, que usa apenas o `GITHUB_TOKEN`.
 - *Rotação:* a troca da chave do JWT invalida as sessões ativas, o que é aceitável; o procedimento está no _runbook_.
 
@@ -1277,7 +1278,7 @@ Os testes ponta a ponta ficam no repositório de infraestrutura porque validam o
   [Vazamento em respostas e _logs_], [Entidades nunca expostas; erro 500 sem detalhes; _logs_ sem dados pessoais.], [Backend],
   [Interceptação], [TLS no proxy; HSTS; `Secure` nos _cookies_.], [Proxy],
   [Dependência ou imagem vulnerável], [Dependabot, CodeQL (backend), `npm audit` (front) e Trivy (backend não bloqueante; configuração da infraestrutura bloqueante); revisão em PR.], [CI],
-  [Segredo no repositório], [Segredos fora do Git; arquivos 0400; varredura de segredos do GitHub ativada.], [Infra, CI],
+  [Segredo no repositório], [Segredos fora do Git; diretório `secrets/` com `0700` e arquivos `0444` para leitura pelo contêiner; varredura de segredos do GitHub ativada.], [Infra, CI],
   [Perda de dados], [Backup diário em repositório restic criptografado, cópia externa criptografada e teste de restauração.], [Infra],
 )
 
@@ -1317,7 +1318,7 @@ Os valores abaixo substituem os originais onde indicado (D36). As metas de desem
   [RNF-22], [Disponibilidade e recuperação: RPO de 24 h e RTO de 4 h; _backup_ diário em repositório restic criptografado; restauração testada (CA-13).], [Novo.], [`restore-check`],
   [RNF-23], [Observabilidade: _logs_ JSON com `correlation_id`; _probes_ de saúde; retenção operacional de 30 dias.], [Novo.], [Inspeção],
   [RNF-24], [Cadeia de suprimentos: nenhuma vulnerabilidade crítica ou alta sem exceção documentada em imagens e dependências; versões e imagens fixadas. Exceção vigente: a varredura Trivy da imagem do backend é informativa (não bloqueante) até o M6; a configuração da infraestrutura permanece bloqueante.], [Novo.], [Trivy, Dependabot],
-  [RNF-25], [Privacidade (LGPD): dados pessoais ausentes dos _logs_; _backups_ e cópias externas criptografados pelo restic com passphrase fora do _host_.], [Novo.], [Revisão e teste],
+  [RNF-25], [Privacidade (LGPD): dados pessoais ausentes dos _logs_; _backups_ e cópias externas criptografados pelo restic. Em execução, a passphrase fica em um _secret_ no _host_ (`secrets/backup.passphrase`, montado em `/run/secrets/`), com acesso restrito, e nunca é armazenada junto dos repositórios. Uma cópia de recuperação é mantida fora do _host_.], [Novo.], [Revisão e teste],
   [RNF-26], [Reprodutibilidade: Gradle _wrapper_, `package-lock.json` e etiquetas de imagem versionados.], [Novo.], [Inspeção],
 )
 

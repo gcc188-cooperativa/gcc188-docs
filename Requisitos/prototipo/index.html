@@ -11,15 +11,23 @@
 :root{--bg:#f6f8f8;--card:#fff;--bd:#dde4e2;--tx:#1a1d21;--mut:#5b6663;--pri:#17716a;--on-pri:#fff;--soft:#e8f7f4;--deep:#115a55;
 --b:#1a1d21;--d:#b4382c;--t:#1d5fa8;--l:#1f7a3a;
 --gb:#eceff0;--gf:#5b6663;--ab:#fdf1d6;--af:#8a5a00;--tb:#dff3ef;--tf:#115a55;--vb:#e1f4e6;--vf:#1f7a3a;--rb:#fbe6e3;--rf:#b4382c;
-color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1f1e;--card:#242a29;--bd:#354040;--tx:#e8ecea;--mut:#a3b0ac;--pri:#4cb9aa;--on-pri:#0b2a27;--soft:#1f3532;--deep:#9fdcd2;--b:#e8ecea;--d:#f08a7e;--t:#7ab3f0;--l:#6fcf8e;--gb:#2f3836;--gf:#a3b0ac;--ab:#3a3018;--af:#f2c14e;--tb:#1f3532;--tf:#72cabd;--vb:#1d3326;--vf:#6fcf8e;--rb:#3d2320;--rf:#f08a7e;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1a1f1e;--card:#242a29;--bd:#354040;--tx:#e8ecea;--mut:#a3b0ac;--pri:#4cb9aa;--on-pri:#0b2a27;--soft:#1f3532;--deep:#9fdcd2;--b:#e8ecea;--d:#f08a7e;--t:#7ab3f0;--l:#6fcf8e;--gb:#2f3836;--gf:#a3b0ac;--ab:#3a3018;--af:#f2c14e;--tb:#1f3532;--tf:#72cabd;--vb:#1d3326;--vf:#6fcf8e;--rb:#3d2320;--rf:#f08a7e;color-scheme:dark}
+color-scheme:light;--so:1;--sr:0deg;--ss:1;--lo:0;--lr:-90deg;--ls:.3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1f1e;--card:#242a29;--bd:#354040;--tx:#e8ecea;--mut:#a3b0ac;--pri:#4cb9aa;--on-pri:#0b2a27;--soft:#1f3532;--deep:#9fdcd2;--b:#e8ecea;--d:#f08a7e;--t:#7ab3f0;--l:#6fcf8e;--gb:#2f3836;--gf:#a3b0ac;--ab:#3a3018;--af:#f2c14e;--tb:#1f3532;--tf:#72cabd;--vb:#1d3326;--vf:#6fcf8e;--rb:#3d2320;--rf:#f08a7e;color-scheme:dark;--so:0;--sr:90deg;--ss:.3;--lo:1;--lr:0deg;--ls:1}}
+:root[data-theme="dark"]{--bg:#1a1f1e;--card:#242a29;--bd:#354040;--tx:#e8ecea;--mut:#a3b0ac;--pri:#4cb9aa;--on-pri:#0b2a27;--soft:#1f3532;--deep:#9fdcd2;--b:#e8ecea;--d:#f08a7e;--t:#7ab3f0;--l:#6fcf8e;--gb:#2f3836;--gf:#a3b0ac;--ab:#3a3018;--af:#f2c14e;--tb:#1f3532;--tf:#72cabd;--vb:#1d3326;--vf:#6fcf8e;--rb:#3d2320;--rf:#f08a7e;color-scheme:dark;--so:0;--sr:90deg;--ss:.3;--lo:1;--lr:0deg;--ls:1}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.5 Inter,system-ui,sans-serif}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}.b{color:var(--b)}.d{color:var(--d)}.t{color:var(--t)}.l{color:var(--l)}
 .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd)}
-.top span{color:var(--mut);font-size:13px;flex:1;min-width:180px}
+.top>span{color:var(--mut);font-size:13px;flex:1;min-width:180px}
 select,input,button{font:inherit;color:var(--tx)}
+.tr{display:flex;gap:8px;align-items:center;margin-left:auto}
+.tb{display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex:none;background:var(--card);border:1px solid var(--bd);border-radius:8px;cursor:pointer}.tb:hover,.um.sp>.ub:hover{background:var(--soft)}
+.um.sp>.bt.ub{border-radius:8px;padding:4px 10px 4px 5px;font-size:14px;gap:8px;min-height:38px}.ub svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.av{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--pri);color:var(--on-pri);font-size:12px;font-weight:600}
+#pw{width:min(380px,calc(100% - 32px))}.um[hidden]{display:none}
+#tema .ic{position:absolute;transition:transform .45s cubic-bezier(.34,1.4,.64,1),opacity .3s}
+#tema .sol{opacity:var(--so);transform:rotate(var(--sr)) scale(var(--ss))}#tema .lua{opacity:var(--lo);transform:rotate(var(--lr)) scale(var(--ls))}
+@media (prefers-reduced-motion:reduce){#tema .ic{transition:none}}
 select,input{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;max-width:100%}
 .app{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 56px)}
 .side{background:var(--card);border-right:1px solid var(--bd);padding:16px 12px}
@@ -81,14 +89,14 @@ td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:12px;te
 .app{grid-template-columns:64px 1fr}.side{padding:12px 8px}.logo{font-size:0;margin:0 0 10px;text-align:center}.logo::first-letter{font-size:26px}
 .nav a{justify-content:center;padding:11px 0}.nav .lb{display:none}main{padding:16px}}
 @media (max-width:700px){
-.top{padding:8px 12px}.top span{display:none}.top select{flex:1}
+.top{padding:8px 12px}.top>span{display:none}.top select{flex:1}
 .side{position:fixed;left:0;right:0;bottom:0;z-index:4;border:0;border-top:1px solid var(--bd);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
 .nav a{flex:1 0 66px;flex-direction:column;justify-content:center;gap:2px;font-size:11px;padding:6px 4px;border:0;border-top:3px solid transparent;border-radius:6px;margin:0;white-space:nowrap}.nav a.on{border-top-color:var(--pri)}
 main{padding:14px 14px calc(84px + env(safe-area-inset-bottom,0px))}h2{font-size:20px}
 .grid{grid-template-columns:repeat(2,1fr);gap:8px}.grid .card{padding:12px}.val,.kpi .val{font-size:20px}
 .fl>*{flex:1 1 100%}.two{grid-template-columns:1fr}.dn svg{width:130px;height:130px}.ph .acts{width:100%}
 .bt,input,select{min-height:40px}.sp .bt{min-height:36px}.mn{min-width:180px}
-dialog{width:calc(100% - 32px)}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 24px)}td{overflow-wrap:anywhere}}
+dialog{width:calc(100% - 32px)}.un{display:none}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 24px)}td{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -96,10 +104,14 @@ dialog{width:calc(100% - 32px)}#toast{bottom:calc(84px + env(safe-area-inset-bot
   <label for="role">Ver como</label>
   <select id="role"><option value="ADM">Administrador</option><option value="FIN" selected>Financeiro</option><option value="MOT">Motorista</option><option value="CLI">Cliente</option></select>
   <span>Protótipo: dados fictícios; os controles seguem a matriz de permissões.</span>
-  <button class="bt" id="tema" type="button">Claro/escuro</button>
+  <div class="tr">
+    <button class="tb" id="tema" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro"><svg class="ic sol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg><svg class="ic lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg></button>
+    <div class="sp um" id="um"><button type="button" class="bt ub" id="ub" aria-haspopup="menu" aria-expanded="false" onclick="spMenu(this)"><span class="av" id="av" aria-hidden="true"></span><span class="un" id="un"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><ul class="mn" role="menu" hidden><li role="none"><button type="button" role="menuitem" onclick="spClose();abrirSenha()">Mudar senha</button></li><li role="none"><button type="button" role="menuitem" class="dg" onclick="spClose();sair()">Sair</button></li></ul></div>
+  </div>
 </div>
 <div class="app" id="app"><aside class="side"><div class="sh"><p class="logo">Cooperativa</p><button type="button" class="cl" id="col" aria-controls="nav" aria-expanded="true" aria-label="Recolher menu" title="Recolher menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></div><nav class="nav" id="nav" aria-label="Menu principal"></nav></aside><main id="v"></main></div>
 <dialog id="dlg"><h3 id="dt">Confirmar ação</h3><p id="dm"></p><div class="acts" style="justify-content:flex-end"><button class="bt" onclick="dlg.close()">Voltar</button><button class="bt pri" id="dok">Confirmar</button></div></dialog>
+<dialog id="pw" aria-labelledby="pwt"><form id="pwf" novalidate><h3 id="pwt">Mudar senha</h3><div class="fd" id="f-sa"><label for="sa">Senha atual</label><input id="sa" type="password" autocomplete="current-password" aria-describedby="m-sa"><div class="msg" id="m-sa" hidden></div></div><div class="fd" id="f-sn"><label for="sn">Nova senha (mínimo de 12 caracteres)</label><input id="sn" type="password" autocomplete="new-password" aria-describedby="m-sn"><div class="msg" id="m-sn" hidden></div></div><div class="fd" id="f-sc"><label for="sc">Repita a nova senha</label><input id="sc" type="password" autocomplete="new-password" aria-describedby="m-sc"><div class="msg" id="m-sc" hidden></div></div><div class="acts" style="justify-content:flex-end"><button type="button" class="bt" onclick="pw.close()">Cancelar</button><button type="submit" class="bt pri">Mudar senha</button></div></form></dialog>
 <div id="tip" role="tooltip" hidden></div>
 <div id="toast" role="status"></div>
 <script>
@@ -164,16 +176,16 @@ painel(){
  tb(["Contrato","Vencimento","Valor","Situação","Ações"],pr.map(p=>[`<a href="#contrato" onclick="cur=${p.c}">${String(p.c).padStart(4,"0")}</a> · parcela ${p.p}`,p.v,m(p.s=="ATRASO"?"d":"b",p.b),bd(p.s),ad(aP(p.s))]));
 },
 usuarios:()=>pg("Usuários","Quem acessa o sistema e com qual papel.",lk("cooperado-novo","Novo usuário","pri","plus"))+fl(inp("Buscar por nome ou e-mail"),sel("Papel",["Administrador","Financeiro","Motorista","Cliente"]),sel("Situação",["Ativo","Inativo"]))+
- tb(["Nome","E-mail","Papel","Situação","Ações"],ac2([["Marina Lopes","marina@coop.example","Administrador",bd("ATIVO")],["Rafael Costa","rafael@coop.example","Financeiro",bd("ATIVO")],["Carlos Mendes","carlos@coop.example","Motorista",bd("ATIVO")],["Joana Reis","joana@coop.example","Motorista",bd("INATIVO")]],"Usuário",[["Redefinir senha"]])),
-cooperados:()=>pg("Cooperados","Motoristas associados à cooperativa.",role=="ADM"?lk("cooperado-novo","Novo Cooperado","pri","plus"):"")+fl(inp("Buscar por nome ou matrícula"),sel("Situação",["Ativo","Inativo"]))+
- tb(["Matrícula","Nome","CPF","Ingresso","Situação","Ações"],ac2([["0042","Carlos Mendes","•••.456.789-••","03/2019",bd("ATIVO")],["0057","Joana Reis","•••.321.654-••","08/2021",bd("ATIVO")],["0013","Paulo Nunes","•••.987.654-••","01/2016",bd("INATIVO")]],"Cooperado")),
-"cooperado-novo":()=>pg("Novo Cooperado","O cadastro cria também o acesso do motorista, tudo de uma vez.")+
- `<div class="card"><h3>Dados do Cooperado</h3><div class="two"><div>${fd("Nome completo",tx("n"),"n")}${fd("CPF",tx("c","000.000.000-00"),"c")}</div><div>${fd("Matrícula",tx("mt"),"mt")}${fd("Telefone",tx("tel","(35) 90000-0000"),"tel")}</div></div>${fd("Data de ingresso",tx("di","","date"),"di")}</div>
+ tb(["Nome","E-mail","Papel","Situação","Ações"],ac2([["Marina Lopes","marina@coop.example","Administrador",bd("ATIVO")],["Rafael Costa","rafael@coop.example","Financeiro",bd("ATIVO")],["Carlos Mendes","carlos@coop.example","Motorista",bd("ATIVO")],["Joana Reis","joana@coop.example","Motorista",bd("INATIVO")]],"usuário",[["Redefinir senha"]])),
+cooperados:()=>pg("Cooperados","Motoristas associados à cooperativa.",role=="ADM"?lk("cooperado-novo","Novo cooperado","pri","plus"):"")+fl(inp("Buscar por nome ou matrícula"),sel("Situação",["Ativo","Inativo"]))+
+ tb(["Matrícula","Nome","CPF","Ingresso","Situação","Ações"],ac2([["0042","Carlos Mendes","•••.456.789-••","03/2019",bd("ATIVO")],["0057","Joana Reis","•••.321.654-••","08/2021",bd("ATIVO")],["0013","Paulo Nunes","•••.987.654-••","01/2016",bd("INATIVO")]],"cooperado")),
+"cooperado-novo":()=>pg("Novo cooperado","O cadastro cria também o acesso do motorista, tudo de uma vez.")+
+ `<div class="card"><h3>Dados do cooperado</h3><div class="two"><div>${fd("Nome completo",tx("n"),"n")}${fd("CPF",tx("c","000.000.000-00"),"c")}</div><div>${fd("Matrícula",tx("mt"),"mt")}${fd("Telefone",tx("tel","(35) 90000-0000"),"tel")}</div></div>${fd("Data de ingresso",tx("di","","date"),"di")}</div>
  <div class="card"><h3>Acesso ao sistema</h3><div class="two">${fd("E-mail",tx("em","","email"),"em")}${fd("Senha temporária",tx("st","Mínimo de 12 caracteres","password"),"st",`<div class="hint">A pessoa troca a senha no primeiro acesso.</div>`)}</div></div>
  <div class="acts">${lk("cooperados","Cancelar")}<button class="bt pri" onclick="toast('Cooperado e acesso criados (protótipo).')">${ic("check")}Salvar cadastro</button></div>`,
-clientes:()=>pg("Clientes","Quem contrata os serviços.",role=="ADM"?lk("cooperado-novo","Novo Cliente","pri","plus"):"")+fl(inp("Buscar por nome ou documento"),sel("Situação",["Ativo","Inativo"]))+
- tb(["Nome","Documento","Telefone","Situação","Ações"],ac2([["Transportes Alvorada","12.345.678/0001-90","(35) 3821-0000",bd("ATIVO")],["Distribuidora Serra","98.765.432/0001-10","(35) 3829-1111",bd("ATIVO")],["Mercado Boa Terra","11.222.333/0001-44","(35) 3822-2222",bd("ATIVO")]],"Cliente")),
-contratos:()=>pg("Contratos",role=="CLI"?"Seus contratos com a cooperativa.":"Acompanhe o ciclo de cada contrato.",(role=="MOT"||role=="ADM")?lk("contrato-novo","Novo contrato","pri","plus"):"")+fl(inp("Buscar por Cliente ou Cooperado"),sel("Situação",["Rascunho","Pendente","Ativo","Encerrado","Cancelado"]),sel("Período",["Últimos 30 dias","Este ano"]))+
+clientes:()=>pg("Clientes","Quem contrata os serviços.",role=="ADM"?lk("cooperado-novo","Novo cliente","pri","plus"):"")+fl(inp("Buscar por nome ou documento"),sel("Situação",["Ativo","Inativo"]))+
+ tb(["Nome","Documento","Telefone","Situação","Ações"],ac2([["Transportes Alvorada","12.345.678/0001-90","(35) 3821-0000",bd("ATIVO")],["Distribuidora Serra","98.765.432/0001-10","(35) 3829-1111",bd("ATIVO")],["Mercado Boa Terra","11.222.333/0001-44","(35) 3822-2222",bd("ATIVO")]],"cliente")),
+contratos:()=>pg("Contratos",role=="CLI"?"Seus contratos com a cooperativa.":"Acompanhe o ciclo de cada contrato.",(role=="MOT"||role=="ADM")?lk("contrato-novo","Novo contrato","pri","plus"):"")+fl(inp("Buscar por cliente ou cooperado"),sel("Situação",["Rascunho","Pendente","Ativo","Encerrado","Cancelado"]),sel("Período",["Últimos 30 dias","Este ano"]))+
  tb(["Contrato","Cliente","Cooperado","Valor total","Taxa","Situação","Ações"],own().map(c=>[`<a href="#contrato" onclick="cur=${c.id}">${String(c.id).padStart(4,"0")}</a>`,c.cli,c.co,m("b",c.tot),c.tx,bd(c.st),ad(aC(c.st))])),
 contrato(){
  const c=C.find(x=>x.id==cur)||C[0],br=c.tot/c.n,x=c.tx.includes("%")?br*parseFloat(c.tx)/100:50;
@@ -205,19 +217,19 @@ pagamentos(){
 },
 despesas(){
  const r=D.filter(d=>role!="MOT"||d.co==ME.MOT);
- return pg("Despesas",role=="MOT"?"Suas despesas. Elas não reduzem o valor do repasse.":"Despesas da cooperativa e dos Cooperados.",lk("despesa-nova","Nova despesa","pri","plus"))+fl(inp("Buscar na descrição"),sel("Origem",["Cooperativa","Cooperado"]),sel("Categoria",["Combustível","Pedágio","Manutenção","Administrativa","Tributos","Outros"]))+`<div class="two">${rec()}${ln(lt(),ser(),MES)}</div>`+
+ return pg("Despesas",role=="MOT"?"Suas despesas. Elas não reduzem o valor do repasse.":"Despesas da cooperativa e dos cooperados.",lk("despesa-nova","Nova despesa","pri","plus"))+fl(inp("Buscar na descrição"),sel("Origem",["Cooperativa","Cooperado"]),sel("Categoria",["Combustível","Pedágio","Manutenção","Administrativa","Tributos","Outros"]))+`<div class="two">${rec()}${ln(lt(),ser(),MES)}</div>`+
  tb(["Data","Origem","Categoria","Descrição","Valor","Ações"],r.map(d=>[d.dt,d.o+(d.co!="—"&&role!="MOT"?" · "+d.co:""),d.k,d.d,m("d",d.v),ad([["Editar"],["Excluir despesa",1]])]))+`<div class="card sub">Total no período: ${m("d",r.reduce((s,d)=>s+d.v,0))}</div>`;
 },
 "despesa-nova":()=>pg("Nova despesa")+`<div class="card"><fieldset class="fd" style="border:0;padding:0;margin:0 0 12px;${role=="MOT"?"display:none":""}"><legend>Origem</legend><div class="seg"><label><input type="radio" name="o" checked onchange="q('cdp').hidden=true">Cooperativa</label><label><input type="radio" name="o" onchange="q('cdp').hidden=false">Cooperado</label></div></fieldset>
- <div id="cdp" class="two" ${role=="MOT"?"":"hidden"}>${fd("Cooperado",role=="MOT"?`<select disabled><option>${ME.MOT}</option></select>`:so("cp",["Carlos Mendes","Joana Reis"]),"cp")}${fd("Contrato (opcional)",so("ct",["Nenhum","0148","0131"]),"ct",`<div class="hint">Só contratos do Cooperado.</div>`)}</div>
+ <div id="cdp" class="two" ${role=="MOT"?"":"hidden"}>${fd("Cooperado",role=="MOT"?`<select disabled><option>${ME.MOT}</option></select>`:so("cp",["Carlos Mendes","Joana Reis"]),"cp")}${fd("Contrato (opcional)",so("ct",["Nenhum","0148","0131"]),"ct",`<div class="hint">Só contratos do cooperado.</div>`)}</div>
  <div class="two">${fd("Categoria",so("ca",["Combustível","Pedágio","Manutenção","Administrativa","Tributos","Outros"]),"ca")}${fd("Data",tx("dd","","date"),"dd")}</div>${fd("Descrição",tx("de"),"de")}${fd("Valor (R$)",`<input id="vv" type="number" placeholder="0,00">`,"vv")}</div>
  <div class="acts">${lk("despesas","Cancelar")}<button class="bt pri" onclick="toast('Despesa registrada.')">${ic("check")}Registrar despesa</button></div>`,
 relatorios(){
- const tabs=role=="MOT"?["extrato"]:["resumo","extrato","atraso"],nm={resumo:"Resumo financeiro",extrato:role=="MOT"?"Meu extrato":"Extrato do Cooperado",atraso:"Inadimplência"};
+ const tabs=role=="MOT"?["extrato"]:["resumo","extrato","atraso"],nm={resumo:"Resumo financeiro",extrato:role=="MOT"?"Meu extrato":"Extrato do cooperado",atraso:"Inadimplência"};
  let t=window.tab;if(!tabs.includes(t))t=tabs[0];
- const c={resumo:`<div class="grid">${kpi("pct","t","Taxas arrecadadas",R(4250),"t")}${kpi("wallet","l","A repassar",R(14760),"l")}${kpi("check2","l","Repassado",R(9120),"l")}${kpi("down","d","Despesas da cooperativa",R(2640),"d")}</div><div class="two">${dn("Divisão do valor recebido",[{n:"Líquido (Cooperados)",v:23880,c:"var(--l)"},{n:"Taxa da cooperativa",v:4250,c:"var(--t)"}],"15%","é taxa")}${dn("Despesas da cooperativa por categoria",[{n:"Administrativa",v:1800,c:"var(--d)"},{n:"Tributos",v:540,c:"var(--d)",o:.6},{n:"Outros",v:300,c:"var(--d)",o:.3}],"2,6 mil","despesas")}</div>${ln("Taxas e despesas da cooperativa por mês",SA,MES)}<div class="card"><div class="vl">${ic("cash")}Saldo do período (taxas − despesas)</div><div class="val b">${R(1610)}</div></div>`,
+ const c={resumo:`<div class="grid">${kpi("pct","t","Taxas arrecadadas",R(4250),"t")}${kpi("wallet","l","A repassar",R(14760),"l")}${kpi("check2","l","Repassado",R(9120),"l")}${kpi("down","d","Despesas da cooperativa",R(2640),"d")}</div><div class="two">${dn("Divisão do valor recebido",[{n:"Líquido (cooperados)",v:23880,c:"var(--l)"},{n:"Taxa da cooperativa",v:4250,c:"var(--t)"}],"15%","é taxa")}${dn("Despesas da cooperativa por categoria",[{n:"Administrativa",v:1800,c:"var(--d)"},{n:"Tributos",v:540,c:"var(--d)",o:.6},{n:"Outros",v:300,c:"var(--d)",o:.3}],"2,6 mil","despesas")}</div>${ln("Taxas e despesas da cooperativa por mês",SA,MES)}<div class="card"><div class="vl">${ic("cash")}Saldo do período (taxas − despesas)</div><div class="val b">${R(1610)}</div></div>`,
  extrato:extr(),
- atraso:dn("Valor em atraso por Cliente",[{n:"Mercado Boa Terra",v:1200,c:"var(--d)"},{n:"Distribuidora Serra",v:950,c:"var(--d)",o:.5}],"2","títulos")+tb(["Cliente","Cooperado","Contrato","Valor","Atraso","Ações"],[["Distribuidora Serra","Carlos Mendes","0131 · parcela 5",m("d",950),bd("ATRASO")+" 9 dias",ad(aP("ATRASO"))],["Mercado Boa Terra","Joana Reis","0126 · parcela 2",m("d",1200),bd("ATRASO")+" 3 dias",ad(aP("ATRASO"))]])}[t];
+ atraso:dn("Valor em atraso por cliente",[{n:"Mercado Boa Terra",v:1200,c:"var(--d)"},{n:"Distribuidora Serra",v:950,c:"var(--d)",o:.5}],"2","títulos")+tb(["Cliente","Cooperado","Contrato","Valor","Atraso","Ações"],[["Distribuidora Serra","Carlos Mendes","0131 · parcela 5",m("d",950),bd("ATRASO")+" 9 dias",ad(aP("ATRASO"))],["Mercado Boa Terra","Joana Reis","0126 · parcela 2",m("d",1200),bd("ATRASO")+" 3 dias",ad(aP("ATRASO"))]])}[t];
  return pg("Relatórios","Escolha o período e o tipo de relatório.",sel("Período",["Este mês","Últimos 3 meses","Este ano"]))+`<div class="tabs" role="tablist" aria-label="Tipos de relatório">${tabs.map(k=>`<button type="button" role="tab" id="tab-${k}" aria-selected="${k==t}" aria-controls="tp" tabindex="${k==t?0:-1}" class="${k==t?"on":""}" onclick="setTab('${k}')" onkeydown="tabKey(event)">${nm[k]}</button>`).join("")}</div><div role="tabpanel" id="tp" aria-labelledby="tab-${t}" tabindex="0">${c}</div>`;
 }};
 function extr(){const nm=role=="MOT"?ME.MOT:(window.coop||"Carlos Mendes"),cs=C.filter(c=>c.co==nm).map(c=>c.id),pp=P.filter(p=>cs.includes(p.c)&&(p.s=="PAGO"||p.s=="REPASSADO")),dd=D.filter(d=>d.co==nm),br=pp.reduce((s,p)=>s+p.b,0),tx=pp.reduce((s,p)=>s+p.x,0),de=dd.reduce((s,d)=>s+d.v,0),cat={},op=[1,.6,.3,.15];dd.forEach(d=>cat[d.k]=(cat[d.k]||0)+d.v);
@@ -243,10 +255,20 @@ function setTab(k){window.tab=k;go();q("tab-"+k).focus()}
 function tabKey(e){const b=[...document.querySelectorAll("[role=tab]")],n={ArrowRight:1,ArrowLeft:-1}[e.key];if(!n)return;e.preventDefault();b[(b.indexOf(e.target)+n+b.length)%b.length].click()}
 function toast(t){const e=q("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2600)}
 function act(t,danger){if(!danger){toast(t+": registrado (protótipo).");return}q("dt").textContent=t+"?";q("dm").textContent="Esta ação não pode ser desfeita. Deseja continuar?";q("dok").onclick=()=>{dlg.close();toast(t+": registrado (protótipo).")};dlg.showModal()}
-function go(){const h=location.hash.slice(1),ok=NAV.filter(n=>n[3].includes(role)).map(n=>n[0]);let r=V[h]?h:"painel";const g=GRP[r]||r;if(!ok.includes(g))r="painel";
+function go(){if(q("um").hidden)return;const h=location.hash.slice(1),ok=NAV.filter(n=>n[3].includes(role)).map(n=>n[0]);let r=V[h]?h:"painel";const g=GRP[r]||r;if(!ok.includes(g))r="painel";
  q("nav").innerHTML=NAV.filter(n=>n[3].includes(role)).map(n=>`<a href="#${n[0]}" class="${n[0]==(GRP[r]||r)?"on":""}"${n[0]==(GRP[r]||r)?' aria-current="page"':""} title="${n[1]}">${ic(n[2])}<span class="lb">${n[1]}</span></a>`).join("");
  q("v").innerHTML=V[r]();document.querySelectorAll("#v .tw").forEach(el=>{const i=[...el.querySelectorAll("th")].findIndex(t=>t.textContent.trim()=="Contrato");if(i>=0)srt(el.id,i+":1")});if(r=="contrato-novo")calc()}
-q("role").onchange=e=>{role=e.target.value;location.hash="painel";go()};
+const USR={ADM:"Marina Lopes",FIN:"Rafael Costa",MOT:ME.MOT,CLI:ME.CLI};
+function usuario(){const n=USR[role];q("un").textContent=n;q("av").textContent=n.split(" ").map(p=>p[0]).slice(0,2).join("");q("ub").setAttribute("aria-label","Menu do usuário "+n)}
+function entrar(){q("um").hidden=false;q("app").querySelector("aside").hidden=false;q("app").style.gridTemplateColumns="";go()}
+function sair(){q("um").hidden=true;q("app").querySelector("aside").hidden=true;q("app").style.gridTemplateColumns="1fr";q("v").innerHTML=`<div class="card" style="max-width:360px;margin:40px auto;text-align:center"><h2>Você saiu</h2><p class="sub">Sua sessão foi encerrada.</p><p><button type="button" class="bt pri" onclick="location.hash='painel';entrar()">Entrar novamente</button></p></div>`}
+function abrirSenha(){q("pwf").reset();["sa","sn","sc"].forEach(i=>erro(i,""));q("pw").showModal()}
+function erro(i,t){q("m-"+i).textContent=t;q("m-"+i).hidden=!t;q("f-"+i).classList.toggle("err",!!t);q(i).setAttribute("aria-invalid",String(!!t));return!t}
+q("pwf").onsubmit=e=>{e.preventDefault();const a=q("sa").value,n=q("sn").value;
+ const ok=[erro("sa",a?"":"Informe a senha atual."),erro("sn",n.length<12?"Use pelo menos 12 caracteres.":""),erro("sc",q("sc").value===n?"":"As senhas não coincidem.")];
+ if(ok.every(Boolean)){q("pw").close();toast("Senha alterada (protótipo).")}};
+q("role").onchange=e=>{role=e.target.value;location.hash="painel";usuario();entrar()};
+usuario();
 q("tema").onclick=()=>{const r=document.documentElement,a=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");r.setAttribute("data-theme",a=="dark"?"light":"dark")};
 function showTip(e){const c=e.target.closest&&e.target.closest(".pt"),t=q("tip");if(!c)return;t.innerHTML=`<b>${c.dataset.m}</b><br><i style="background:${c.dataset.c}"></i>${c.dataset.s}: <b class="num">${c.dataset.v}</b>`;t.hidden=false;const r=c.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;let y=r.top-h-8;if(y<8)y=r.bottom+8;t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px";t.style.top=y+"px"}
 function hideTip(e){if(!e||!e.target.closest||e.target.closest(".pt"))q("tip").hidden=true}

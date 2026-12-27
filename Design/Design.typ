@@ -798,7 +798,7 @@ br.ufla.cooperativa
 == Persistência
 - *Filtros e escopo* (D11): cada recurso tem uma `Specification` de filtro (parâmetros da consulta) combinada por `and` com a de escopo (RN10). Como a restrição de escopo faz parte da consulta, um registro de outro Cooperado simplesmente não é encontrado e a resposta é 404 (RNF-03).
 - *Ordenação:* `sort` aceita apenas campos de uma lista permitida por recurso; qualquer outro valor responde 400. O tamanho máximo de página é 100 (RNF-08).
-- *Relatórios:* consultas JPQL ou SQL nativo com projeções para DTOs, em transação somente leitura, no módulo `relatorios`.
+- *Relatórios:* consultas JPQL ou SQL nativo com projeções para DTOs, em transação somente leitura, no módulo `relatorios`. A inadimplência considera pagamentos `PREVISTO` com vencimento entre `data_inicio` e `data_fim` (inclusive) e anterior a hoje, agrupados por Cliente e por Cooperado (RF-REL-03).
 - *Desempenho:* associações `LAZY`; carga de detalhe com `EntityGraph`; `default_batch_fetch_size` para evitar o problema N+1.
 - *Auditoria* (D14): `AuditingEntityListener` preenche `criado_em` e `atualizado_em`; `criado_por_id` do contrato e `registrado_por_id` da despesa usam o `AuditorAware` do usuário autenticado. Aprovação, baixa e repasse gravam explicitamente o ator e o instante (RN15).
 - *Identificadores:* `GenerationType.IDENTITY`. Como o volume de inserções por transação é pequeno (no máximo as parcelas de um contrato), a perda de _batch_ de inserção é irrelevante.

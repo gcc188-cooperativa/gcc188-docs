@@ -577,7 +577,7 @@ Cada módulo é seguido de um quadro de detalhamento que indica, para cada caso 
   (id: "UC17", nome: [Emitir relatórios financeiros], ator: [ADM, FIN, MOT],
    pre: [Estar autenticado. Extrato: ADM, FIN e MOT (o motorista, apenas o próprio). Resumo financeiro e inadimplência: ADM e FIN.],
    acoes: (
-     ([Painel inicial → menu Relatórios.], [Escolhe o relatório (extrato do Cooperado, resumo financeiro ou inadimplência) e seleciona o período.], [Relatório exibido na tela.], [Permanece em UC17; a navegação pelo menu leva a outro módulo ou ao painel inicial.]),
+     ([Painel inicial → menu Relatórios.], [Escolhe o relatório (extrato do Cooperado, resumo financeiro ou inadimplência) e seleciona o período; na inadimplência, o período filtra a data de vencimento e o resultado é agrupado por Cliente e por Cooperado.], [Relatório exibido na tela.], [Permanece em UC17; a navegação pelo menu leva a outro módulo ou ao painel inicial.]),
    )),
 ))
 
@@ -687,7 +687,7 @@ Prioridade: *E* = essencial, *I* = importante, *D* = desejável (escala em três
 #reqs(
   rf("RF-REL-01", [Extrato do Cooperado no período: pagamentos (bruto, taxa, líquido, situação do repasse) e despesas.], "I", "MOT, ADM, FIN", "RN09, RN10"),
   rf("RF-REL-02", [Resumo financeiro da cooperativa no período: taxas arrecadadas, valores a repassar e repassados, despesas da cooperativa e saldo.], "I", "ADM, FIN", "RN03, RN09"),
-  rf("RF-REL-03", [Inadimplência: pagamentos em atraso agrupados por Cliente e por Cooperado.], "D", "ADM, FIN", "—"),
+  rf("RF-REL-03", [Inadimplência no período por data de vencimento: pagamentos em atraso (situação `PREVISTO`, vencimento anterior a hoje e dentro de `data_inicio`–`data_fim`, inclusive), agrupados por Cliente e por Cooperado.], "D", "ADM, FIN", "—"),
   rf("RF-REL-04", [Indicadores do painel inicial conforme o papel: contratos pendentes de aprovação, pagamentos a receber, em atraso e a repassar, contratos ativos e próximos vencimentos.], "I", "Todos", "RN10"),
 )
 
@@ -702,7 +702,7 @@ A interface é uma aplicação de página única que consome exclusivamente a AP
   rf("RF-WEB-06", [Permitir ao financeiro registrar baixa e repasse a partir da lista de pagamentos, destacando os pagamentos em atraso.], "E", "FIN", "RN04, RN07"),
   rf("RF-WEB-07", [Permitir lançar, editar e excluir despesas, com campos que se adaptam à origem (COOPERATIVA ou COOPERADO).], "E", "ADM, FIN, MOT", "RN08"),
   rf("RF-WEB-08", [Apresentar painel inicial com os indicadores de RF-REL-04 próprios do papel.], "I", "Todos", "RF-REL-04"),
-  rf("RF-WEB-09", [Apresentar telas de extrato do Cooperado, resumo financeiro e inadimplência, com seleção de período.], "I", "MOT, ADM, FIN", "RF-REL-01 a 03"),
+  rf("RF-WEB-09", [Apresentar telas de extrato do Cooperado, resumo financeiro e inadimplência, com seleção de período; na inadimplência, o período filtra a data de vencimento.], "I", "MOT, ADM, FIN", "RF-REL-01 a 03"),
   rf("RF-WEB-10", [Pedir confirmação antes de ações irreversíveis (cancelar, excluir, estornar) e informar o resultado de cada operação.], "E", "Todos", "—"),
   rf("RF-WEB-11", [Apresentar ao cliente apenas consulta, sem controles de criação ou edição.], "E", "CLI", "RN10"),
 )
@@ -1134,7 +1134,7 @@ Códigos de resposta: `200` (consulta/atualização), `201` (criação, com `Loc
         ep("GET", "/despesas/totais", [Totais por categoria e período.], "ADM, FIN, MOT", "DSP-05"),
         ep("GET", "/cooperados/{id}/extrato", [Extrato do Cooperado no período.], "ADM, FIN, MOT", "REL-01"),
         ep("GET", "/relatorios/resumo-financeiro", [Resumo financeiro da cooperativa.], "ADM, FIN", "REL-02"),
-        ep("GET", "/relatorios/inadimplencia", [Pagamentos em atraso agrupados.], "ADM, FIN", "REL-03"),
+        ep("GET", "/relatorios/inadimplencia", [Pagamentos em atraso agrupados no período (`data_inicio`/`data_fim`, por vencimento).], "ADM, FIN", "REL-03"),
         ep("GET", "/painel/indicadores", [Indicadores do painel conforme o papel.], "Todos", "REL-04"),
       ).flatten(),
     )
